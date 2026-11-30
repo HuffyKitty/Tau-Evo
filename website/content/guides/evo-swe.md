@@ -31,6 +31,12 @@ before outcomes are observed. The manifest freezes the task data checksum, order
 model, batch size, and execution limits. A single-repository sample makes local
 pipeline checks practical; it is not representative of SWE-bench Lite overall.
 Pass `prepare --revision <dataset-commit-sha>` to recreate a recorded dataset revision.
+For unreliable provider connections, `prepare --provider-retries 2` records a
+common retry limit in the manifest. Retries apply only to transient failures
+before response content; a failed partial response still invalidates the task.
+The default remains zero, and retries add model requests outside the solver
+turn limit. Report the limit when comparing runs; the current session record
+does not retain successful retry counts.
 
 The first `preflight` or `run` also pins the solver implementation hash, manifest
 hash, and Linux grader image ID. Subsequent calls refuse changes. Use a new
@@ -122,8 +128,11 @@ hash. Changed or legacy unbound inputs cannot silently reuse a cached response.
 
 Provider/response/setup errors stop the stream before learning and are excluded
 from valid paired comparisons. Saved partial patches can still have official
-scores, reported separately from execution validity. There are no automatic
-paid retries; declare a fresh paired experiment to retry. Budget exhaustion is
+scores, reported separately from execution validity. By default there are no
+automatic paid retries. A prepared nonzero provider retry limit permits only
+content-free transient request retries under the same limit for both arms.
+Failed partial responses still stop the experiment; declare a fresh paired
+experiment to retry. Budget exhaustion is
 recorded separately and can still yield a valid partial-patch score.
 
 These changes require a **new experiment directory**. The protocol now freezes

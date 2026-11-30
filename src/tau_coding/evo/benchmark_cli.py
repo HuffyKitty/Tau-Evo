@@ -73,11 +73,17 @@ def prepare(args: argparse.Namespace) -> None:
                 "solver_timeout": args.solver_timeout,
                 "eval_timeout": args.eval_timeout,
                 "max_tokens": 4096,
+                "provider_retries": args.provider_retries,
                 "sampling": "provider defaults; same settings for both arms",
                 "harness_version": "5.0.2",
                 "release_images": True,
                 "solver_policy": "current-code-only-v1; no upstream solutions or hidden artifacts",
-                "execution_policy": "progress-v2; no provider retries; exclude invalid pairs",
+                "execution_policy": (
+                    "progress-v2; retry transient provider failures only before response "
+                    "content; exclude invalid pairs"
+                    if args.provider_retries
+                    else "progress-v2; no provider retries; exclude invalid pairs"
+                ),
             },
             indent=2,
         ),
@@ -94,7 +100,7 @@ async def run(args: argparse.Namespace) -> None:
             base_url=DEEPSEEK_URL,
             provider_name="deepseek",
             max_tokens=config["max_tokens"],
-            max_retries=0,
+            max_retries=config.get("provider_retries", 0),
             timeout_seconds=90,
             infer_api_from_model=False,
         )
@@ -147,6 +153,12 @@ def main() -> None:
     init.add_argument("--max-turns", type=int, default=20)
     init.add_argument("--solver-timeout", type=int, default=300)
     init.add_argument("--eval-timeout", type=int, default=1800)
+    init.add_argument(
+        "--provider-retries",
+        type=int,
+        default=0,
+        help="Retry transient provider errors before any response content (default: 0)",
+    )
     execute = sub.add_parser("run")
     execute.add_argument("--arm", choices=("frozen", "evolving"), required=True)
     execute.add_argument("--api-key-file", type=Path)
@@ -168,6 +180,8 @@ def main() -> None:
             parser.error("Budgets and batch size must be positive")
         if args.offset < 0:
             parser.error("Offset must be nonnegative")
+        if args.provider_retries < 0:
+            parser.error("Provider retries must be nonnegative")
         prepare(args)
     elif args.operation == "run":
         asyncio.run(run(args))
