@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from pi_event_helpers import assistant_done, assistant_start
+from pi_event_helpers import assistant_done, assistant_error, assistant_start
 from tau_agent.messages import AssistantMessage, ToolCall
 from tau_agent.session import InMemorySessionStorage
 from tau_ai.fake import FakeProvider
@@ -40,7 +40,9 @@ def fake(message: AssistantMessage | None = None) -> FakeProvider:
         [
             [
                 assistant_start(),
-                assistant_done(
+                assistant_error("provider failed")
+                if message and message.stop_reason == "error"
+                else assistant_done(
                     message or AssistantMessage(content="Done"),
                 ),
             ]
@@ -165,7 +167,7 @@ async def test_runner_real_tool_then_external_verifier(tmp_path: Path) -> None:
     assert provider.calls[0][2][0].text == "Use python to write the answer"
     run_dir = store.root / "runs" / record.run_id
     assert json.loads((run_dir / "run.json").read_text())["finished_at"]
-    assert "tau.evo" in (run_dir / "session.jsonl").read_text()
+    assert "tau.evo" in (run_dir / "session.jsonl").read_text("utf-8")
 
 
 @pytest.mark.anyio

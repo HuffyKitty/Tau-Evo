@@ -6,13 +6,16 @@ import asyncio
 import json
 from collections.abc import Awaitable, Callable, Sequence
 from pathlib import Path
+from time import monotonic
+from typing import Literal
 from uuid import uuid4
 
-from tau_agent.events import ToolExecutionStartEvent, TurnStartEvent
+from tau_agent.events import ToolExecutionStartEvent, TurnEndEvent, TurnStartEvent
 from tau_agent.messages import AssistantMessage, sum_usage
 from tau_agent.provider import ModelProvider
 from tau_agent.session import JsonlSessionStorage
 from tau_agent.tools import AgentTool
+from tau_agent.types import JSONValue
 from tau_coding.evo.models import SkillSnapshot, TaskRun, VerifierFeedback, digest, now
 from tau_coding.evo.selection import render_selection, select_skills
 from tau_coding.evo.store import SkillStore, atomic_write
@@ -24,6 +27,7 @@ from tau_coding.system_prompt import BuildSystemPromptOptions, build_system_prom
 from tau_coding.version import current_version
 
 Verifier = Callable[[Path], Awaitable[VerifierFeedback]]
+PatchInspector = Callable[[], Awaitable[Literal["unknown", "empty", "present"]]]
 
 
 async def run_task(
@@ -43,6 +47,7 @@ async def run_task(
     timeout_seconds: float = 180,
     skill_snapshot: SkillSnapshot | None = None,
     system_context: str = "",
+    inspect_patch: PatchInspector | None = None,
 ) -> TaskRun:
     """Caller owns the provider and workspace; neither is a security sandbox."""
     if max_turns < 1 or timeout_seconds <= 0 or not prompt.strip():
@@ -90,6 +95,8 @@ async def run_task(
     atomic_write(run_dir / "system.txt", system)
     paths = TauPaths(home=run_dir / "tau", agents_home=run_dir / "agents")
     session = None
+    started = monotonic()
+    reminded_on_finish = False
     try:
         async with asyncio.timeout(timeout_seconds):
             prepared = await prepare_coding_session(
@@ -132,7 +139,63 @@ async def run_task(
                         record = record.model_copy(update={"turns": record.turns + 1})
                 elif isinstance(event, ToolExecutionStartEvent):
                     record = record.model_copy(update={"tool_calls": record.tool_calls + 1})
+                elif (
+                    isinstance(event, TurnEndEvent)
+                    and inspect_patch is not None
+                    and isinstance(event.message, AssistantMessage)
+                    and event.message.stop_reason in {"stop", "toolUse"}
+                ):
+                    state = await inspect_patch()
+                    record = record.model_copy(
+                        update={
+                            "patch_state": state,
+                            "first_edit_turn": record.first_edit_turn
+                            or (record.turns if state == "present" else None),
+                        }
+                    )
+                    # One bounded continuation for an early empty submission. Never extend budgets.
+                    empty_finish = state == "empty" and event.message.stop_reason == "stop"
+                    if record.turns < max_turns and (
+                        event.message.tool_calls or (empty_finish and not reminded_on_finish)
+                    ):
+                        reminded_on_finish |= empty_finish
+                        remaining = max_turns - record.turns
+                        progress: dict[str, JSONValue] = {
+                            "turns_used": record.turns,
+                            "turns_remaining": remaining,
+                            "seconds_remaining": max(
+                                0, round(timeout_seconds - (monotonic() - started))
+                            ),
+                            "patch_state": state,
+                        }
+                        note = (
+                            "No persisted patch yet. A process-local trial is not a file edit. "
+                            "Write a plausible fix to source and run a focused check; "
+                            "otherwise report the blocker. Do not invent an unrelated edit."
+                            if state == "empty"
+                            else "Verify the diff with a focused check; leave time to finish."
+                        )
+                        if state == "unknown":
+                            note = (
+                                "Patch inspection failed. Check Git status before claiming an edit."
+                            )
+                        session.queue_steering_message(
+                            "Host task progress: " + json.dumps(progress) + "\n" + note,
+                            custom_type="tau.evo.progress",
+                            details=progress,
+                        )
             assistants = [m for m in session.messages if isinstance(m, AssistantMessage)]
+            if record.error_type is None:
+                error = (
+                    {
+                        "error": "ProviderError",
+                        "aborted": "ResponseAborted",
+                        "length": "OutputTokenLimit",
+                    }.get(assistants[-1].stop_reason)
+                    if assistants
+                    else "NoResponse"
+                )
+                record = record.model_copy(update={"error_type": error})
             completed = (
                 bool(assistants)
                 and assistants[-1].stop_reason not in {"error", "aborted", "length"}

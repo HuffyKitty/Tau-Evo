@@ -8,7 +8,7 @@ import os
 import tempfile
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from uuid import uuid4
 
 from tau_agent.messages import TextContent
@@ -102,7 +102,8 @@ class TaskContainer:
                 str(seconds),
                 "/bin/bash",
                 "-lc",
-                "source /opt/miniconda3/bin/activate testbed && " + script,
+                "source /opt/miniconda3/bin/activate testbed || exit $?\n"
+                "set -o pipefail\n" + script,
             ],
             timeout=seconds + 15,
         )
@@ -119,18 +120,47 @@ class TaskContainer:
             script = arguments.get("command")
             if not isinstance(script, str):
                 raise ValueError("command must be text")
+            code: int | None
             try:
                 code, output = await self.shell(script)
-                return AgentToolResult(
-                    content=[TextContent(text=f"Exit code: {code}\n{redact(output, 16000)}")]
-                )
             except TimeoutError:
-                return AgentToolResult(content=[TextContent(text="Command exceeded 60 seconds.")])
+                code, output = None, "Command exceeded its execution deadline."
+            status = (
+                "timeout"
+                if code in (None, 124)
+                else "sigpipe"
+                if code == 141
+                else "ok"
+                if code == 0
+                else "nonzero_exit"
+            )
+            note = (
+                "\nSIGPIPE can result from head closing a pipe early; this is not a passing test."
+                if code == 141
+                else ""
+            )
+            return AgentToolResult(
+                content=[
+                    TextContent(
+                        text=f"Exit code: {code}\nExecution status: {status}\n"
+                        f"{redact(output, 16000)}{note}"
+                    )
+                ],
+                details={
+                    "exit_code": code,
+                    "execution_status": status,
+                    "timed_out": status == "timeout",
+                },
+            )
 
         return AgentTool(
             name="bash",
             label="Container shell",
-            description="Run a shell command in the isolated task container at /testbed.",
+            description=(
+                "Run bash with pipefail in the isolated task container at /testbed. "
+                "Inspect exit_code/execution_status; nonzero is not test success. "
+                "Use grep when rg is unavailable and the repository's test runner."
+            ),
             parameters={
                 "type": "object",
                 "properties": {"command": {"type": "string"}},
@@ -141,6 +171,28 @@ class TaskContainer:
             execution_mode="sequential",
             prompt_snippet="Inspect, edit and test repository files inside /testbed.",
         )
+
+    async def patch_state(self) -> Literal["unknown", "empty", "present"]:
+        try:
+            code, output = await self.shell(
+                "git status --porcelain --untracked-files=normal", seconds=5
+            )
+        except TimeoutError:
+            return "unknown"
+        return "unknown" if code else "present" if output.strip() else "empty"
+
+    async def capabilities(self) -> str:
+        code, output = await self.shell(
+            "python -c 'import importlib.util,json,pathlib,shutil,sys; "
+            "print(json.dumps(dict(python=sys.version.split()[0], "
+            'pytest=importlib.util.find_spec("pytest") is not None, '
+            'rg=shutil.which("rg") is not None, '
+            'repo_bin_test=pathlib.Path("bin/test").is_file())))\'',
+            seconds=10,
+        )
+        if code:
+            raise RuntimeError("Cannot inspect the task Python environment")
+        return "Measured environment capabilities: " + redact(output, 2000).strip()
 
     async def patch(self) -> str:
         code, output = await self.shell("git add -N . && git diff --binary HEAD")

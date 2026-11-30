@@ -82,6 +82,50 @@ in that arm's `experimental-skills` store with a compare-and-swap version check.
 This is experimental activation, not human review or held-out validation. Normal
 `tau-evo publish` retains its explicit reviewed-publication requirement.
 
+Automatic ADD/MERGE/REVISE now requires `scope: topic` and 1–8 short literal
+triggers (each at most 48 characters and four words). The compiler must SKIP
+generic progress reminders; the controller handles those directly. Human-authored
+general guidance remains available through the reviewed store. Legacy compiler
+skills marked `general` are excluded until rewritten with an appropriate topic
+scope. Selection records explain matches, exclusions, and budget limits.
+
+## Execution feedback and reflection
+
+The container shell enables `pipefail`: a failed test piped to `tail` no longer
+looks successful. Results carry `exit_code`, `execution_status`, and `timed_out`
+in their text/details. Tau's `isError` describes tool invocation errors; use these
+command fields to determine process success. Exit 1 from an empty grep search is
+still nonzero, and SIGPIPE (141), often caused by `head`, is explicitly labelled;
+neither is automatically counted as a passing test. The initial prompt includes
+measured Python/pytest/rg availability and whether the repository has `bin/test`.
+
+After each successful model/tool turn the host inspects the worktree and reports
+remaining turns/time and whether a persisted change exists. A process-local
+monkeypatch leaves the worktree empty. An early final answer with an empty worktree
+gets at most one continuation, within the original budget. These rules apply to
+both arms and do not generate or persist code on the model's behalf. Worktree
+changes are progress evidence, not proof of a correct production patch.
+
+Reflect receives the stop reason, budget, first observed edit turn, a bounded
+solver-patch excerpt, and structured tool actions from across the trajectory.
+It does not receive model thinking or grading/reference source. Normal tasks keep
+up to 80 actions; larger histories retain both ends and sampled middle actions,
+with omission counts. The serialized trajectory is bounded to 24,000 characters;
+commands and outputs have separate excerpt limits. The exact redacted input is
+stored in `reflection.input.json`, and cached learning responses bind to the input
+hash. Changed or legacy unbound inputs cannot silently reuse a cached response.
+
+Provider/response/setup errors stop the stream before learning and are excluded
+from valid paired comparisons. Saved partial patches can still have official
+scores, reported separately from execution validity. There are no automatic
+paid retries; declare a fresh paired experiment to retry. Budget exhaustion is
+recorded separately and can still yield a valid partial-patch score.
+
+These changes require a **new experiment directory**. The protocol now freezes
+the learning implementation as well as the solver; old protocol files and raw
+results must remain intact. Old snapshots remain readable, but changed selection
+rules do not retroactively change their original task results.
+
 ## Isolation and official scoring
 
 The solver has one shell tool inside a fresh task container. It has no host

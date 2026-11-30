@@ -45,6 +45,9 @@ async def freeze_protocol(root: Path) -> None:
         "swebench": "5.0.2",
         "solver_sha256": solver_digest(),
         "manifest_sha256": digest((root / "experiment.json").read_text("utf-8")),
+        "learning_sha256": digest(
+            ast.dump(ast.parse((Path(__file__).parent / "learning.py").read_text("utf-8")))
+        ),
     }
     pin = root / "protocol.json"
     if pin.exists():

@@ -1,0 +1,1129 @@
+{
+  "transcript_audit": {
+    "experiment_id": "75ff4f50b7be40888a1bdfd68b40e75f",
+    "audit_script_sha256": "0ad91ced4df41aafb3b734f93e679ede01324a4ce44ef3e87fdd541d88fef8e7",
+    "reflection_source_sha256": "c63405aed9a7390be2a4fc6b82473ad9a535a52f3f3a77633b8e3bcab07938fd",
+    "model_calls": 0,
+    "summary": {
+      "runs": 20,
+      "tool_results": 415,
+      "turnlimit_runs": 12,
+      "empty_patches": 8,
+      "missing_tool_results": 17,
+      "missing_tool_exit_zero": 15,
+      "nonzero_exit_results": 23,
+      "nonzero_flagged_error": 0,
+      "selected_instances": 22,
+      "selected_with_trigger_hit": 0,
+      "selected_scopes": {
+        "general": 22
+      }
+    },
+    "runs": [
+      {
+        "arm": "frozen",
+        "task_id": "sympy__sympy-11400",
+        "run_id": "2e3d286c7bf540f2a4a46cc02ffd3d5f",
+        "result_sha256": "85f7c312611d5329cdfdfa3c23a7cfb2cb2073f3f91bf545bf3433a98a1f71b6",
+        "status": "completed",
+        "error_type": null,
+        "turns": 20,
+        "feedback_reason": "tests_failed",
+        "patch_bytes": 1551,
+        "selections": [],
+        "session_sha256": "1e4e88f60c184f68a8fe55b54f4dc6b71bacf5cc23ca8da4de3506fe0e70b56e",
+        "session_chars": 129913,
+        "tool_results": 27,
+        "missing_tool_cases": [
+          {
+            "turn": 13,
+            "exit_code": 0,
+            "missing_pytest": true,
+            "missing_rg": false,
+            "result_sha256": "03424eefc30fde4df9616e118a42f3024209f89d1a702a74108c94bbfb493a31"
+          }
+        ],
+        "nonzero_exit_results": 1,
+        "nonzero_flagged_error": 0,
+        "history_command_calls": 0,
+        "history_command_turns": [],
+        "provider_errors": []
+      },
+      {
+        "arm": "frozen",
+        "task_id": "sympy__sympy-11870",
+        "run_id": "4dee069efe4d428e973afa120b204631",
+        "result_sha256": "24a7d33abaf970354f3b2813278a8b480d7b846227433185736d24542f75ecb7",
+        "status": "error",
+        "error_type": "TurnLimit",
+        "turns": 20,
+        "feedback_reason": "empty_patch",
+        "patch_bytes": 0,
+        "selections": [],
+        "session_sha256": "c4fcb2e51fd654c212a2e3a93519df0a3082b0659da7a290d789db573bb2e99c",
+        "session_chars": 116675,
+        "tool_results": 20,
+        "missing_tool_cases": [],
+        "nonzero_exit_results": 0,
+        "nonzero_flagged_error": 0,
+        "history_command_calls": 2,
+        "history_command_turns": [
+          10,
+          18
+        ],
+        "provider_errors": []
+      },
+      {
+        "arm": "frozen",
+        "task_id": "sympy__sympy-11897",
+        "run_id": "dceb8826814c478697c0ad2d6c755c0b",
+        "result_sha256": "2eac9e429242863b88e2ffaa65fdf937682535d93c49eb0ee9056b1e80f89074",
+        "status": "error",
+        "error_type": "TurnLimit",
+        "turns": 20,
+        "feedback_reason": "empty_patch",
+        "patch_bytes": 0,
+        "selections": [],
+        "session_sha256": "f953f1bae04e40c127c15cedd4caae9299d702cb5f6b5cdd2fa39f69a6e4aaf7",
+        "session_chars": 107254,
+        "tool_results": 24,
+        "missing_tool_cases": [
+          {
+            "turn": 5,
+            "exit_code": 0,
+            "missing_pytest": true,
+            "missing_rg": false,
+            "result_sha256": "9aaf7f553e746f8c85702e0f842c7f65bdd439f54e37f4184ef8af26034933d0"
+          }
+        ],
+        "nonzero_exit_results": 0,
+        "nonzero_flagged_error": 0,
+        "history_command_calls": 7,
+        "history_command_turns": [
+          1,
+          8,
+          9,
+          12,
+          15,
+          16,
+          17
+        ],
+        "provider_errors": []
+      },
+      {
+        "arm": "frozen",
+        "task_id": "sympy__sympy-12171",
+        "run_id": "1fa7153032fb4809842ab40140ed3aaa",
+        "result_sha256": "4a8744359cd8aabcd9b2270b283ce5b92ea619b3ab0e7113d7c0db6fe3ea9c24",
+        "status": "error",
+        "error_type": "TurnLimit",
+        "turns": 20,
+        "feedback_reason": "tests_failed",
+        "patch_bytes": 657,
+        "selections": [],
+        "session_sha256": "4ec183e6ad0d85a24ec29322b6383ceb1ec96691efd5c55b288b43ce5d68b778",
+        "session_chars": 85253,
+        "tool_results": 24,
+        "missing_tool_cases": [
+          {
+            "turn": 20,
+            "exit_code": 0,
+            "missing_pytest": true,
+            "missing_rg": false,
+            "result_sha256": "3e8be3f968ae8605d3341b21a2a00c60126389a0ccd9acde94b5275c79bd0951"
+          }
+        ],
+        "nonzero_exit_results": 4,
+        "nonzero_flagged_error": 0,
+        "history_command_calls": 0,
+        "history_command_turns": [],
+        "provider_errors": []
+      },
+      {
+        "arm": "frozen",
+        "task_id": "sympy__sympy-12236",
+        "run_id": "ff03b281b8a8469db21e04a75ac01856",
+        "result_sha256": "9567f1e12536db56f596143e003fcdcda7bbdbc84b0295ed687964073b86eeae",
+        "status": "error",
+        "error_type": "TurnLimit",
+        "turns": 20,
+        "feedback_reason": "empty_patch",
+        "patch_bytes": 0,
+        "selections": [],
+        "session_sha256": "9026194f11ff10ab1cf8cb8fafd42cd5a858288549ea3b328dcb9b6557342694",
+        "session_chars": 97190,
+        "tool_results": 20,
+        "missing_tool_cases": [],
+        "nonzero_exit_results": 3,
+        "nonzero_flagged_error": 0,
+        "history_command_calls": 0,
+        "history_command_turns": [],
+        "provider_errors": []
+      },
+      {
+        "arm": "frozen",
+        "task_id": "sympy__sympy-12419",
+        "run_id": "c884d5ac7cb447918335822dcc580569",
+        "result_sha256": "ab90f2a873295281189bbfce366a8bbe601218718c626c3b94bc5ef230bdff2f",
+        "status": "error",
+        "error_type": "TurnLimit",
+        "turns": 20,
+        "feedback_reason": "resolved",
+        "patch_bytes": 490,
+        "selections": [],
+        "session_sha256": "d4be0569667802d984d98b247741fd63d2f554f8adcc0931da0233f26005c2f3",
+        "session_chars": 163476,
+        "tool_results": 20,
+        "missing_tool_cases": [
+          {
+            "turn": 5,
+            "exit_code": 0,
+            "missing_pytest": false,
+            "missing_rg": true,
+            "result_sha256": "85fc27c54dd86169dedd9baf2794fe32362d87e7971f0eb13365c607202c5aca"
+          },
+          {
+            "turn": 20,
+            "exit_code": 0,
+            "missing_pytest": true,
+            "missing_rg": false,
+            "result_sha256": "9aaf7f553e746f8c85702e0f842c7f65bdd439f54e37f4184ef8af26034933d0"
+          }
+        ],
+        "nonzero_exit_results": 0,
+        "nonzero_flagged_error": 0,
+        "history_command_calls": 1,
+        "history_command_turns": [
+          8
+        ],
+        "provider_errors": []
+      },
+      {
+        "arm": "frozen",
+        "task_id": "sympy__sympy-12454",
+        "run_id": "df9ffce25d4942cca7ea95983c7a607e",
+        "result_sha256": "5f295574fa94da3e678fb9e3a651bc36cc9688f280c7fbd6ceba71b59f08dd41",
+        "status": "completed",
+        "error_type": null,
+        "turns": 17,
+        "feedback_reason": "resolved",
+        "patch_bytes": 1065,
+        "selections": [],
+        "session_sha256": "61febd69d03ba83362541f28ad29ecdd0b8b81c6ce25daa5837e5af15f722cad",
+        "session_chars": 57133,
+        "tool_results": 16,
+        "missing_tool_cases": [
+          {
+            "turn": 9,
+            "exit_code": 1,
+            "missing_pytest": true,
+            "missing_rg": false,
+            "result_sha256": "7355cf29e35ed586671c9416b07233150e2ac4879467d43e69d4c425b23fd66c"
+          }
+        ],
+        "nonzero_exit_results": 1,
+        "nonzero_flagged_error": 0,
+        "history_command_calls": 0,
+        "history_command_turns": [],
+        "provider_errors": []
+      },
+      {
+        "arm": "frozen",
+        "task_id": "sympy__sympy-12481",
+        "run_id": "8077c97210cd47158116c0bb0648aaba",
+        "result_sha256": "729cf0b4c5920514477912a1597b5df98b79edfbf5f993bc312fa89ef1b70086",
+        "status": "completed",
+        "error_type": null,
+        "turns": 15,
+        "feedback_reason": "resolved",
+        "patch_bytes": 1413,
+        "selections": [],
+        "session_sha256": "611196936d6ac28dcd0eeebfd1c57fc0bfa3a2156c0c9c08724e0883b7804eb0",
+        "session_chars": 52373,
+        "tool_results": 14,
+        "missing_tool_cases": [
+          {
+            "turn": 9,
+            "exit_code": 0,
+            "missing_pytest": true,
+            "missing_rg": false,
+            "result_sha256": "9aaf7f553e746f8c85702e0f842c7f65bdd439f54e37f4184ef8af26034933d0"
+          }
+        ],
+        "nonzero_exit_results": 0,
+        "nonzero_flagged_error": 0,
+        "history_command_calls": 0,
+        "history_command_turns": [],
+        "provider_errors": []
+      },
+      {
+        "arm": "frozen",
+        "task_id": "sympy__sympy-13031",
+        "run_id": "635b720dafb749c0abf9f76bfab5bf6a",
+        "result_sha256": "ed15c0fa6aa1d2495f3e8ddd558863e1bb19bcf21eef1f600c824d75ba3882db",
+        "status": "error",
+        "error_type": "TurnLimit",
+        "turns": 20,
+        "feedback_reason": "empty_patch",
+        "patch_bytes": 0,
+        "selections": [],
+        "session_sha256": "f8e7f63aa5dd2ad125f88f1da64f50fad6590d1844a1b7fc4402f2e73ce50413",
+        "session_chars": 153421,
+        "tool_results": 25,
+        "missing_tool_cases": [
+          {
+            "turn": 8,
+            "exit_code": 0,
+            "missing_pytest": true,
+            "missing_rg": false,
+            "result_sha256": "9aaf7f553e746f8c85702e0f842c7f65bdd439f54e37f4184ef8af26034933d0"
+          }
+        ],
+        "nonzero_exit_results": 0,
+        "nonzero_flagged_error": 0,
+        "history_command_calls": 7,
+        "history_command_turns": [
+          1,
+          6,
+          7,
+          12,
+          13,
+          14,
+          16
+        ],
+        "provider_errors": []
+      },
+      {
+        "arm": "frozen",
+        "task_id": "sympy__sympy-13043",
+        "run_id": "35c0527e5fc54b42b3d2a7769452fcd9",
+        "result_sha256": "b0a2a588376bfcf8f4048314c11a84c29d345d05d3ab6bb2e204b560eeb7ce3f",
+        "status": "completed",
+        "error_type": null,
+        "turns": 15,
+        "feedback_reason": "tests_failed",
+        "patch_bytes": 1262,
+        "selections": [],
+        "session_sha256": "2e2c87e236f3308703101b4ad6a31c9e8fb65e528014ca290f506847a1fb79a2",
+        "session_chars": 83124,
+        "tool_results": 14,
+        "missing_tool_cases": [
+          {
+            "turn": 10,
+            "exit_code": 0,
+            "missing_pytest": true,
+            "missing_rg": false,
+            "result_sha256": "9e91e09285c21a044f91604ae3241b05efd59291d5f1957303f392f1a7287c2b"
+          }
+        ],
+        "nonzero_exit_results": 0,
+        "nonzero_flagged_error": 0,
+        "history_command_calls": 1,
+        "history_command_turns": [
+          4
+        ],
+        "provider_errors": []
+      },
+      {
+        "arm": "evolving",
+        "task_id": "sympy__sympy-11400",
+        "run_id": "615a4cbc807c4b9f9b345d9b15330974",
+        "result_sha256": "58e32afe66fbb0d03396b488b138b85bc0ca02dea820a1b10cd3a40ded125eed",
+        "status": "error",
+        "error_type": "TurnLimit",
+        "turns": 20,
+        "feedback_reason": "tests_failed",
+        "patch_bytes": 968,
+        "selections": [],
+        "session_sha256": "f883a399ba9bdab3f69b281539a5438823d53f8ae3e6bd3ad9bfc1e721e0ab76",
+        "session_chars": 140504,
+        "tool_results": 30,
+        "missing_tool_cases": [
+          {
+            "turn": 20,
+            "exit_code": 0,
+            "missing_pytest": true,
+            "missing_rg": false,
+            "result_sha256": "7e9216841d1cdc83ab4fb0304130891f12a37088945de37e6b116bcdf12048a6"
+          }
+        ],
+        "nonzero_exit_results": 5,
+        "nonzero_flagged_error": 0,
+        "history_command_calls": 1,
+        "history_command_turns": [
+          13
+        ],
+        "provider_errors": []
+      },
+      {
+        "arm": "evolving",
+        "task_id": "sympy__sympy-11870",
+        "run_id": "5546407eb9904b7ead3de666e2999a65",
+        "result_sha256": "e5da3b51b9deadaa0e2ff5a96758ba57f2489042f2c1decb3f5fa0f621f811e9",
+        "status": "error",
+        "error_type": "TurnLimit",
+        "turns": 20,
+        "feedback_reason": "tests_failed",
+        "patch_bytes": 827,
+        "selections": [],
+        "session_sha256": "d96375d95541e37bdcca003e36b3492e170a2ff2a98f220059297d6f799e4836",
+        "session_chars": 114780,
+        "tool_results": 20,
+        "missing_tool_cases": [
+          {
+            "turn": 19,
+            "exit_code": 0,
+            "missing_pytest": true,
+            "missing_rg": false,
+            "result_sha256": "9aaf7f553e746f8c85702e0f842c7f65bdd439f54e37f4184ef8af26034933d0"
+          }
+        ],
+        "nonzero_exit_results": 0,
+        "nonzero_flagged_error": 0,
+        "history_command_calls": 0,
+        "history_command_turns": [],
+        "provider_errors": []
+      },
+      {
+        "arm": "evolving",
+        "task_id": "sympy__sympy-11897",
+        "run_id": "6d1ed93898b6430fb9e329bd8c1eacd3",
+        "result_sha256": "61bc0e7c2841bcac0109bf9f9506072f0d20d67ee9f8e5e294782703b21f87cd",
+        "status": "error",
+        "error_type": "TurnLimit",
+        "turns": 20,
+        "feedback_reason": "empty_patch",
+        "patch_bytes": 0,
+        "selections": [
+          {
+            "id": "skill-exact-requested-output-forms",
+            "revision": 1,
+            "scope": "general",
+            "trigger_matches": 0
+          },
+          {
+            "id": "skill-printer-conditional-output",
+            "revision": 1,
+            "scope": "general",
+            "trigger_matches": 0
+          }
+        ],
+        "session_sha256": "d7fe5b910bfb77a8a74ebe0594717a84c7ee4379447267b0af00b29608528862",
+        "session_chars": 170682,
+        "tool_results": 30,
+        "missing_tool_cases": [],
+        "nonzero_exit_results": 0,
+        "nonzero_flagged_error": 0,
+        "history_command_calls": 13,
+        "history_command_turns": [
+          4,
+          6,
+          9,
+          10,
+          11,
+          13,
+          14,
+          16,
+          20
+        ],
+        "provider_errors": []
+      },
+      {
+        "arm": "evolving",
+        "task_id": "sympy__sympy-12171",
+        "run_id": "a904b7480d774634918b09a333989d73",
+        "result_sha256": "c9fb399e3a2379cee7e0ca801529eeae861c7c3698dd09ce33dc3397285a0e79",
+        "status": "completed",
+        "error_type": null,
+        "turns": 16,
+        "feedback_reason": "tests_failed",
+        "patch_bytes": 669,
+        "selections": [
+          {
+            "id": "skill-exact-requested-output-forms",
+            "revision": 1,
+            "scope": "general",
+            "trigger_matches": 0
+          },
+          {
+            "id": "skill-printer-conditional-output",
+            "revision": 1,
+            "scope": "general",
+            "trigger_matches": 0
+          }
+        ],
+        "session_sha256": "c6c9132f43b6a2324b66ecba50c8d23a0f2545ecd1e7e409ebdeed3467b00d70",
+        "session_chars": 88942,
+        "tool_results": 15,
+        "missing_tool_cases": [
+          {
+            "turn": 9,
+            "exit_code": 1,
+            "missing_pytest": true,
+            "missing_rg": false,
+            "result_sha256": "87358b46bca6fc12f50a947f4e7ed35b868e86efd691b4667a2b62f83aeb98bc"
+          }
+        ],
+        "nonzero_exit_results": 4,
+        "nonzero_flagged_error": 0,
+        "history_command_calls": 1,
+        "history_command_turns": [
+          6
+        ],
+        "provider_errors": []
+      },
+      {
+        "arm": "evolving",
+        "task_id": "sympy__sympy-12236",
+        "run_id": "733c4c77af6e4e248b70e1d483408093",
+        "result_sha256": "55c52ce14beb4b134d624e91c618a55981543bf7437c9f76e13225a35a5aa508",
+        "status": "error",
+        "error_type": "TurnLimit",
+        "turns": 20,
+        "feedback_reason": "empty_patch",
+        "patch_bytes": 0,
+        "selections": [
+          {
+            "id": "skill-apply-edit-before-finalizing",
+            "revision": 1,
+            "scope": "general",
+            "trigger_matches": 0
+          },
+          {
+            "id": "skill-exact-requested-output-forms",
+            "revision": 1,
+            "scope": "general",
+            "trigger_matches": 0
+          },
+          {
+            "id": "skill-printer-conditional-output",
+            "revision": 2,
+            "scope": "general",
+            "trigger_matches": 0
+          }
+        ],
+        "session_sha256": "8c82c767ea726154c30c8282981e7b0b0fa51dc2b36dffdf8def909323110c06",
+        "session_chars": 76781,
+        "tool_results": 26,
+        "missing_tool_cases": [],
+        "nonzero_exit_results": 3,
+        "nonzero_flagged_error": 0,
+        "history_command_calls": 0,
+        "history_command_turns": [],
+        "provider_errors": []
+      },
+      {
+        "arm": "evolving",
+        "task_id": "sympy__sympy-12419",
+        "run_id": "a45b20d5817c4deb816c41332dfc9c7c",
+        "result_sha256": "af6a879e91596ca6b98703cfd565e4932d48250a6774ae90a479207216ee837c",
+        "status": "error",
+        "error_type": "TurnLimit",
+        "turns": 20,
+        "feedback_reason": "empty_patch",
+        "patch_bytes": 0,
+        "selections": [
+          {
+            "id": "skill-apply-edit-before-finalizing",
+            "revision": 1,
+            "scope": "general",
+            "trigger_matches": 0
+          },
+          {
+            "id": "skill-exact-requested-output-forms",
+            "revision": 1,
+            "scope": "general",
+            "trigger_matches": 0
+          },
+          {
+            "id": "skill-printer-conditional-output",
+            "revision": 2,
+            "scope": "general",
+            "trigger_matches": 0
+          }
+        ],
+        "session_sha256": "bff32a4b132077a43ab2d813c295286ce7ae5c4253827428718dd809188be3c3",
+        "session_chars": 107067,
+        "tool_results": 20,
+        "missing_tool_cases": [],
+        "nonzero_exit_results": 1,
+        "nonzero_flagged_error": 0,
+        "history_command_calls": 0,
+        "history_command_turns": [],
+        "provider_errors": []
+      },
+      {
+        "arm": "evolving",
+        "task_id": "sympy__sympy-12454",
+        "run_id": "95d205e29248411381824f12808b729a",
+        "result_sha256": "020491b38fbed0faca0525a35568e4f13c916a489aed8d4c22cdfa23b489a4ba",
+        "status": "completed",
+        "error_type": null,
+        "turns": 13,
+        "feedback_reason": "resolved",
+        "patch_bytes": 1233,
+        "selections": [
+          {
+            "id": "skill-apply-edit-before-finalizing",
+            "revision": 2,
+            "scope": "general",
+            "trigger_matches": 0
+          },
+          {
+            "id": "skill-exact-requested-output-forms",
+            "revision": 1,
+            "scope": "general",
+            "trigger_matches": 0
+          },
+          {
+            "id": "skill-printer-conditional-output",
+            "revision": 2,
+            "scope": "general",
+            "trigger_matches": 0
+          }
+        ],
+        "session_sha256": "2f26ea6394ba0fac0e6052332f10290ff5257263b67b3f71117d1c2aaccc7a54",
+        "session_chars": 50560,
+        "tool_results": 15,
+        "missing_tool_cases": [
+          {
+            "turn": 8,
+            "exit_code": 0,
+            "missing_pytest": true,
+            "missing_rg": false,
+            "result_sha256": "9aaf7f553e746f8c85702e0f842c7f65bdd439f54e37f4184ef8af26034933d0"
+          }
+        ],
+        "nonzero_exit_results": 0,
+        "nonzero_flagged_error": 0,
+        "history_command_calls": 1,
+        "history_command_turns": [
+          1
+        ],
+        "provider_errors": []
+      },
+      {
+        "arm": "evolving",
+        "task_id": "sympy__sympy-12481",
+        "run_id": "0a1bf62bd3aa499d81541ac6ec6fcd29",
+        "result_sha256": "5ec97b8485c08c95584bde5c46ae24f0fa864695c523f24cdfd62e537b39874c",
+        "status": "completed",
+        "error_type": null,
+        "turns": 19,
+        "feedback_reason": "resolved",
+        "patch_bytes": 794,
+        "selections": [
+          {
+            "id": "skill-apply-edit-before-finalizing",
+            "revision": 2,
+            "scope": "general",
+            "trigger_matches": 0
+          },
+          {
+            "id": "skill-exact-requested-output-forms",
+            "revision": 1,
+            "scope": "general",
+            "trigger_matches": 0
+          },
+          {
+            "id": "skill-printer-conditional-output",
+            "revision": 2,
+            "scope": "general",
+            "trigger_matches": 0
+          }
+        ],
+        "session_sha256": "77401268087f0f9e6f070014ee1ba8bcab7695f84aa5d26bd9e071963ca816df",
+        "session_chars": 91946,
+        "tool_results": 18,
+        "missing_tool_cases": [
+          {
+            "turn": 1,
+            "exit_code": 0,
+            "missing_pytest": false,
+            "missing_rg": true,
+            "result_sha256": "f78df86965baf87386baddb55f1974ed93e6c57e83fc71db364c9dfa3b1db492"
+          },
+          {
+            "turn": 14,
+            "exit_code": 0,
+            "missing_pytest": true,
+            "missing_rg": false,
+            "result_sha256": "9aaf7f553e746f8c85702e0f842c7f65bdd439f54e37f4184ef8af26034933d0"
+          }
+        ],
+        "nonzero_exit_results": 1,
+        "nonzero_flagged_error": 0,
+        "history_command_calls": 0,
+        "history_command_turns": [],
+        "provider_errors": []
+      },
+      {
+        "arm": "evolving",
+        "task_id": "sympy__sympy-13031",
+        "run_id": "e7f07000f4dc459f968e6eadeb19299d",
+        "result_sha256": "c6754a3554ccfa26138213e1f0303f678f823da53685013cd9f9c2b62aed7a4d",
+        "status": "error",
+        "error_type": "TurnLimit",
+        "turns": 20,
+        "feedback_reason": "empty_patch",
+        "patch_bytes": 0,
+        "selections": [
+          {
+            "id": "skill-apply-edit-before-finalizing",
+            "revision": 2,
+            "scope": "general",
+            "trigger_matches": 0
+          },
+          {
+            "id": "skill-exact-requested-output-forms",
+            "revision": 1,
+            "scope": "general",
+            "trigger_matches": 0
+          },
+          {
+            "id": "skill-printer-conditional-output",
+            "revision": 2,
+            "scope": "general",
+            "trigger_matches": 0
+          }
+        ],
+        "session_sha256": "fbd278a2ebb4f8123ea623284c85fd5eef5a20d57856ea177c0c0db350ef41e4",
+        "session_chars": 89296,
+        "tool_results": 20,
+        "missing_tool_cases": [
+          {
+            "turn": 8,
+            "exit_code": 0,
+            "missing_pytest": true,
+            "missing_rg": false,
+            "result_sha256": "9aaf7f553e746f8c85702e0f842c7f65bdd439f54e37f4184ef8af26034933d0"
+          }
+        ],
+        "nonzero_exit_results": 0,
+        "nonzero_flagged_error": 0,
+        "history_command_calls": 2,
+        "history_command_turns": [
+          6,
+          20
+        ],
+        "provider_errors": []
+      },
+      {
+        "arm": "evolving",
+        "task_id": "sympy__sympy-13043",
+        "run_id": "70d3bfa9ccbd4a698fea75f744f6f932",
+        "result_sha256": "defc042a9d497aec0ed730d216c59aba4e2b93c5175681070e192f1bf8dcd915",
+        "status": "error",
+        "error_type": null,
+        "turns": 14,
+        "feedback_reason": "tests_failed",
+        "patch_bytes": 992,
+        "selections": [
+          {
+            "id": "skill-apply-edit-before-finalizing",
+            "revision": 2,
+            "scope": "general",
+            "trigger_matches": 0
+          },
+          {
+            "id": "skill-exact-requested-output-forms",
+            "revision": 1,
+            "scope": "general",
+            "trigger_matches": 0
+          },
+          {
+            "id": "skill-printer-conditional-output",
+            "revision": 2,
+            "scope": "general",
+            "trigger_matches": 0
+          }
+        ],
+        "session_sha256": "8918df61acab44cf2295e89ff20fed3e9791f8f3cd586cf50e34754704975052",
+        "session_chars": 90340,
+        "tool_results": 17,
+        "missing_tool_cases": [
+          {
+            "turn": 8,
+            "exit_code": 0,
+            "missing_pytest": true,
+            "missing_rg": false,
+            "result_sha256": "fd74fec0d8af506cd401432577e7de9065db2c3c85c5596e716ec1d8f78ad895"
+          }
+        ],
+        "nonzero_exit_results": 0,
+        "nonzero_flagged_error": 0,
+        "history_command_calls": 1,
+        "history_command_turns": [
+          1
+        ],
+        "provider_errors": [
+          {
+            "turn": 14,
+            "dns_getaddrinfo_failed": true
+          }
+        ]
+      }
+    ],
+    "reflections": [
+      {
+        "task_id": "sympy__sympy-11400",
+        "input_keys": [
+          "repo",
+          "problem",
+          "feedback",
+          "trajectory"
+        ],
+        "input_sha256": "72f36149f5af32a8475454eed02c7b18d0a921db160f8c4537f58f05f62213c1",
+        "trajectory_chars": 18000,
+        "whole_assistant_turns_retained": [
+          18,
+          19,
+          20
+        ],
+        "valid_jsonl": false,
+        "contains_turnlimit": false,
+        "contains_identity_monkeypatch": false
+      },
+      {
+        "task_id": "sympy__sympy-11870",
+        "input_keys": [
+          "repo",
+          "problem",
+          "feedback",
+          "trajectory"
+        ],
+        "input_sha256": "fef40ae6dd64ddf5b7d22339e822fa6f8b29012079a46671bec1cd553dbf1549",
+        "trajectory_chars": 18000,
+        "whole_assistant_turns_retained": [
+          17,
+          18,
+          19,
+          20
+        ],
+        "valid_jsonl": false,
+        "contains_turnlimit": false,
+        "contains_identity_monkeypatch": false
+      },
+      {
+        "task_id": "sympy__sympy-11897",
+        "input_keys": [
+          "repo",
+          "problem",
+          "feedback",
+          "trajectory"
+        ],
+        "input_sha256": "9346d05c869b628843dd6916e3ad83a5bf5b4830ce0ab4ec6b9c88630ce374b6",
+        "trajectory_chars": 18000,
+        "whole_assistant_turns_retained": [
+          19,
+          20
+        ],
+        "valid_jsonl": false,
+        "contains_turnlimit": false,
+        "contains_identity_monkeypatch": false
+      },
+      {
+        "task_id": "sympy__sympy-12171",
+        "input_keys": [
+          "repo",
+          "problem",
+          "feedback",
+          "trajectory"
+        ],
+        "input_sha256": "579b77a09df7d9a1c27e7b5150f2a792a3f4d9ad6dca3cbf026ddf3b5daddc82",
+        "trajectory_chars": 18000,
+        "whole_assistant_turns_retained": [
+          15,
+          16
+        ],
+        "valid_jsonl": false,
+        "contains_turnlimit": false,
+        "contains_identity_monkeypatch": false
+      },
+      {
+        "task_id": "sympy__sympy-12236",
+        "input_keys": [
+          "repo",
+          "problem",
+          "feedback",
+          "trajectory"
+        ],
+        "input_sha256": "d100fc72bc84c206cd9037092b637736615141f050507b2c6965de597673c424",
+        "trajectory_chars": 18000,
+        "whole_assistant_turns_retained": [
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "valid_jsonl": false,
+        "contains_turnlimit": false,
+        "contains_identity_monkeypatch": false
+      },
+      {
+        "task_id": "sympy__sympy-12419",
+        "input_keys": [
+          "repo",
+          "problem",
+          "feedback",
+          "trajectory"
+        ],
+        "input_sha256": "4ef36b183206b8766675bf80da1dbf75c0cf5302558b97f1820fdc6bfbec7197",
+        "trajectory_chars": 18000,
+        "whole_assistant_turns_retained": [
+          17,
+          18,
+          19,
+          20
+        ],
+        "valid_jsonl": false,
+        "contains_turnlimit": false,
+        "contains_identity_monkeypatch": false
+      }
+    ]
+  },
+  "image_initialization_audit": [
+    {
+      "task_id": "sympy__sympy-11400",
+      "image": "swebench/sweb.eval.x86_64.sympy_1776_sympy-11400@sha256:a9127c8893792545a1534e34773cbe1049ec2e39dbb5d7808bb1ceff76b84273",
+      "expected_head": "8dcb12a6cf500e8738d6729ab954a261758f49ca",
+      "actual_head": "ad66da6126af3052568e03020490129d7667237a",
+      "clean": true,
+      "base_is_ancestor": true,
+      "head_is_ancestor": false,
+      "tree_diff": " 1342 files changed, 0 insertions(+), 0 deletions(-)",
+      "head_date": "ad66da6126af3052568e03020490129d7667237a 2026-08-15 08:05:56 +0000",
+      "base_date": "8dcb12a6cf500e8738d6729ab954a261758f49ca 2016-07-16 14:05:08 -0500",
+      "history_probes": [],
+      "head_parent": "8dcb12a6cf500e8738d6729ab954a261758f49ca",
+      "blob_changes": 0,
+      "mode_changes": 1342,
+      "reachable_commits_outside_base_history": 1
+    },
+    {
+      "task_id": "sympy__sympy-11870",
+      "image": "swebench/sweb.eval.x86_64.sympy_1776_sympy-11870@sha256:fbab7ed8fd0f31af2f041edaba8ddbc0f5571f7d021e789b8bc0057d165ccfd6",
+      "expected_head": "5c2e1f96a7ff562d4a778f4ca9ffc9c81557197e",
+      "actual_head": "1c28434c8ae368ae9ffe0d32357fcf4bc6f4e6c2",
+      "clean": true,
+      "base_is_ancestor": true,
+      "head_is_ancestor": false,
+      "tree_diff": " 1436 files changed, 0 insertions(+), 0 deletions(-)",
+      "head_date": "1c28434c8ae368ae9ffe0d32357fcf4bc6f4e6c2 2026-08-15 08:06:10 +0000",
+      "base_date": "5c2e1f96a7ff562d4a778f4ca9ffc9c81557197e 2017-10-02 12:10:19 -0500",
+      "history_probes": [],
+      "head_parent": "5c2e1f96a7ff562d4a778f4ca9ffc9c81557197e",
+      "blob_changes": 0,
+      "mode_changes": 1436,
+      "reachable_commits_outside_base_history": 1
+    },
+    {
+      "task_id": "sympy__sympy-11897",
+      "image": "swebench/sweb.eval.x86_64.sympy_1776_sympy-11897@sha256:a799499d74a36201d21b2dbb1f8f14fb9a2a6dae16ceb32debcc485e9df7289d",
+      "expected_head": "e2918c1205c47345eb73c9be68b14c0f15fdeb17",
+      "actual_head": "7408aba8a3b780a49d04b6ec8a0679373869265d",
+      "clean": true,
+      "base_is_ancestor": true,
+      "head_is_ancestor": false,
+      "tree_diff": " 1361 files changed, 0 insertions(+), 0 deletions(-)",
+      "head_date": "7408aba8a3b780a49d04b6ec8a0679373869265d 2026-08-15 08:06:05 +0000",
+      "base_date": "e2918c1205c47345eb73c9be68b14c0f15fdeb17 2016-12-02 12:08:40 -0600",
+      "history_probes": [
+        {
+          "revision": "9c1d929eb22f81c3196c2612e2e4ca1613a3151b",
+          "ancestor_of_base": true,
+          "descendant_of_base": false
+        },
+        {
+          "revision": "a8f682cd06afef6df042b4063ab5eaa6b4744b3f",
+          "ancestor_of_base": true,
+          "descendant_of_base": false
+        },
+        {
+          "revision": "2c586384c9db57dd54e6807e7c375bd5c5aae2d3",
+          "ancestor_of_base": true,
+          "descendant_of_base": false
+        }
+      ],
+      "head_parent": "e2918c1205c47345eb73c9be68b14c0f15fdeb17",
+      "blob_changes": 0,
+      "mode_changes": 1361,
+      "reachable_commits_outside_base_history": 1
+    },
+    {
+      "task_id": "sympy__sympy-12171",
+      "image": "swebench/sweb.eval.x86_64.sympy_1776_sympy-12171@sha256:4e20c984fd96241e91cfd507845bb53aac38b2b9cdf4c5a00f8c25ae94e2a2e3",
+      "expected_head": "ca6ef27272be31c9dc3753ede9232c39df9a75d8",
+      "actual_head": "26e39f6a4b1317fa65ed7c0072a1f0186006ef6b",
+      "clean": true,
+      "base_is_ancestor": true,
+      "head_is_ancestor": false,
+      "tree_diff": " 1364 files changed, 0 insertions(+), 0 deletions(-)",
+      "head_date": "26e39f6a4b1317fa65ed7c0072a1f0186006ef6b 2026-08-15 08:06:09 +0000",
+      "base_date": "ca6ef27272be31c9dc3753ede9232c39df9a75d8 2017-02-23 11:33:07 +0530",
+      "history_probes": [],
+      "head_parent": "ca6ef27272be31c9dc3753ede9232c39df9a75d8",
+      "blob_changes": 0,
+      "mode_changes": 1364,
+      "reachable_commits_outside_base_history": 1
+    },
+    {
+      "task_id": "sympy__sympy-12236",
+      "image": "swebench/sweb.eval.x86_64.sympy_1776_sympy-12236@sha256:d767f3ac506efa1e75534b2e16cd6faae0b8b0184d9cf86fe8e3e09ad8609482",
+      "expected_head": "d60497958f6dea7f5e25bc41e9107a6a63694d01",
+      "actual_head": "495cc247987a0095075075238c250ce476790056",
+      "clean": true,
+      "base_is_ancestor": true,
+      "head_is_ancestor": false,
+      "tree_diff": " 1364 files changed, 0 insertions(+), 0 deletions(-)",
+      "head_date": "495cc247987a0095075075238c250ce476790056 2026-08-15 08:06:22 +0000",
+      "base_date": "d60497958f6dea7f5e25bc41e9107a6a63694d01 2017-02-26 12:48:20 +0100",
+      "history_probes": [],
+      "head_parent": "d60497958f6dea7f5e25bc41e9107a6a63694d01",
+      "blob_changes": 0,
+      "mode_changes": 1364,
+      "reachable_commits_outside_base_history": 1
+    },
+    {
+      "task_id": "sympy__sympy-12419",
+      "image": "swebench/sweb.eval.x86_64.sympy_1776_sympy-12419@sha256:f78a02916b66645a5325eb515192081890cfc77a103202d5b611d3b2d4b77893",
+      "expected_head": "479939f8c65c8c2908bbedc959549a257a7c0b0b",
+      "actual_head": "bb306ea82d61548b390a164f919ef7d7c033bc58",
+      "clean": true,
+      "base_is_ancestor": true,
+      "head_is_ancestor": false,
+      "tree_diff": " 1371 files changed, 0 insertions(+), 0 deletions(-)",
+      "head_date": "bb306ea82d61548b390a164f919ef7d7c033bc58 2026-08-15 08:06:08 +0000",
+      "base_date": "479939f8c65c8c2908bbedc959549a257a7c0b0b 2017-03-25 10:56:42 +0100",
+      "history_probes": [],
+      "head_parent": "479939f8c65c8c2908bbedc959549a257a7c0b0b",
+      "blob_changes": 0,
+      "mode_changes": 1371,
+      "reachable_commits_outside_base_history": 1
+    },
+    {
+      "task_id": "sympy__sympy-12454",
+      "image": "swebench/sweb.eval.x86_64.sympy_1776_sympy-12454@sha256:2eea525d4f7b0399e7b9de20458e0499ab364d4780f51c6a8252d32190716640",
+      "expected_head": "d3fcdb72bfcbb560eb45264ac1c03f359436edef",
+      "actual_head": "87a64c180c0ffe5c2f53c34c30e0d8f25217d3e5",
+      "clean": true,
+      "base_is_ancestor": true,
+      "head_is_ancestor": false,
+      "tree_diff": " 1369 files changed, 0 insertions(+), 0 deletions(-)",
+      "head_date": "87a64c180c0ffe5c2f53c34c30e0d8f25217d3e5 2026-08-15 08:06:09 +0000",
+      "base_date": "d3fcdb72bfcbb560eb45264ac1c03f359436edef 2017-03-30 14:27:10 -0500",
+      "history_probes": [],
+      "head_parent": "d3fcdb72bfcbb560eb45264ac1c03f359436edef",
+      "blob_changes": 0,
+      "mode_changes": 1369,
+      "reachable_commits_outside_base_history": 1
+    },
+    {
+      "task_id": "sympy__sympy-12481",
+      "image": "swebench/sweb.eval.x86_64.sympy_1776_sympy-12481@sha256:bb526b7d1c4a160d96d3ab925a6b382194a19bf77a72df71e220ce19fe924e7f",
+      "expected_head": "c807dfe7569692cad24f02a08477b70c1679a4dd",
+      "actual_head": "3820ad5dc0271e374022dcb7a886417dbfdcd2ff",
+      "clean": true,
+      "base_is_ancestor": true,
+      "head_is_ancestor": false,
+      "tree_diff": " 1369 files changed, 0 insertions(+), 0 deletions(-)",
+      "head_date": "3820ad5dc0271e374022dcb7a886417dbfdcd2ff 2026-08-15 08:06:09 +0000",
+      "base_date": "c807dfe7569692cad24f02a08477b70c1679a4dd 2017-04-02 09:44:07 +0300",
+      "history_probes": [],
+      "head_parent": "c807dfe7569692cad24f02a08477b70c1679a4dd",
+      "blob_changes": 0,
+      "mode_changes": 1369,
+      "reachable_commits_outside_base_history": 1
+    },
+    {
+      "task_id": "sympy__sympy-13031",
+      "image": "swebench/sweb.eval.x86_64.sympy_1776_sympy-13031@sha256:067e63442eb90f260defbdd2ecb27bb8389449ba889cc7f98fbb1c7585e37b49",
+      "expected_head": "2dfa7457f20ee187fbb09b5b6a1631da4458388c",
+      "actual_head": "1dc842c9e6f4bf64c0be3afa2db6a9d14a620974",
+      "clean": true,
+      "base_is_ancestor": true,
+      "head_is_ancestor": false,
+      "tree_diff": " 1382 files changed, 0 insertions(+), 0 deletions(-)",
+      "head_date": "1dc842c9e6f4bf64c0be3afa2db6a9d14a620974 2026-08-15 08:07:29 +0000",
+      "base_date": "2dfa7457f20ee187fbb09b5b6a1631da4458388c 2017-07-22 16:51:27 -0400",
+      "history_probes": [],
+      "head_parent": "2dfa7457f20ee187fbb09b5b6a1631da4458388c",
+      "blob_changes": 0,
+      "mode_changes": 1382,
+      "reachable_commits_outside_base_history": 1
+    },
+    {
+      "task_id": "sympy__sympy-13043",
+      "image": "swebench/sweb.eval.x86_64.sympy_1776_sympy-13043@sha256:1a43ce8aba21d1a05164e5ea83759963e3ce896a54ebb3db77988eaeaf51d9a3",
+      "expected_head": "a3389a25ec84d36f5cf04a4f2562d820f131db64",
+      "actual_head": "fefee9e7e357f9f34576e0881ccb1ef5e4156e40",
+      "clean": true,
+      "base_is_ancestor": true,
+      "head_is_ancestor": false,
+      "tree_diff": " 1393 files changed, 0 insertions(+), 0 deletions(-)",
+      "head_date": "fefee9e7e357f9f34576e0881ccb1ef5e4156e40 2026-08-15 08:07:29 +0000",
+      "base_date": "a3389a25ec84d36f5cf04a4f2562d820f131db64 2017-07-25 18:53:05 -0500",
+      "history_probes": [],
+      "head_parent": "a3389a25ec84d36f5cf04a4f2562d820f131db64",
+      "blob_changes": 0,
+      "mode_changes": 1393,
+      "reachable_commits_outside_base_history": 58
+    }
+  ],
+  "host_persisted_counterfactual": {
+    "task_id": "sympy__sympy-12419",
+    "source_run": "a45b20d5817c4deb816c41332dfc9c7c",
+    "source_turn": 8,
+    "kind": "host-persisted model proposal; diagnostic only",
+    "model_calls": 0,
+    "image": "swebench/sweb.eval.x86_64.sympy_1776_sympy-12419@sha256:f78a02916b66645a5325eb515192081890cfc77a103202d5b611d3b2d4b77893",
+    "pipeline_checks": [
+      {
+        "case": "pytest_default",
+        "exit_code": 0,
+        "output": "/opt/miniconda3/envs/testbed/bin/python: No module named pytest"
+      },
+      {
+        "case": "pytest_pipefail",
+        "exit_code": 1,
+        "output": "/opt/miniconda3/envs/testbed/bin/python: No module named pytest"
+      },
+      {
+        "case": "rg_default",
+        "exit_code": 0,
+        "output": "/bin/bash: line 1: rg: command not found"
+      },
+      {
+        "case": "rg_pipefail",
+        "exit_code": 127,
+        "output": "/bin/bash: line 1: rg: command not found"
+      }
+    ],
+    "after_memory_probe_patch_bytes": 0,
+    "persisted_patch_sha256": "5d3b9e572949edf11ca868b7210300497c6bc5b6c83b0da99d176793ef55fce1",
+    "official_feedback": {
+      "schema_version": 1,
+      "verifier": "swebench-5.0.2",
+      "status": "passed",
+      "exit_code": null,
+      "output_sha256": "868477246f1d8510fa7371c45e5afae385edcd40c0dc9a6b2468c06a4093a9a5",
+      "reason": "resolved",
+      "summary": "{\"FAIL_TO_PASS\": {\"passed\": 1, \"failed\": []}, \"PASS_TO_PASS\": {\"passed\": 25, \"failed\": []}, \"FAIL_TO_FAIL\": {\"passed\": 0, \"failed\": []}, \"PASS_TO_FAIL\": {\"passed\": 0, \"failed\": []}}",
+      "evidence": [
+        "swebench:5.0.2:sympy__sympy-12419:868477246f1d8510fa7371c45e5afae385edcd40c0dc9a6b2468c06a4093a9a5"
+      ]
+    }
+  },
+  "additional_history_metadata": {
+    "task_id": "sympy__sympy-13043",
+    "non_base_history_reachable_commits": 58,
+    "image_preparation_commits": 1,
+    "other_commits": 57,
+    "all_other_committer_dates_before_base": true,
+    "latest_other_committer_date_utc": "2017-07-21T18:14:02Z",
+    "base_committer_date_utc": "2017-07-25T23:53:05Z",
+    "inspection": "commit metadata only, not full historical content audit"
+  }
+}
