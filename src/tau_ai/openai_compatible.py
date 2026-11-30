@@ -377,8 +377,8 @@ class OpenAICompatibleProvider:
                             return
                         continue
                     yield ProviderErrorEvent(
-                        message=str(exc),
-                        data={"attempts": attempt + 1},
+                        message=str(exc) or type(exc).__name__,
+                        data={"attempts": attempt + 1, "error_type": type(exc).__name__},
                     )
                     return
 

@@ -1,5 +1,6 @@
 """Evo contracts and real CodingSession boundaries, without network access."""
 
+import argparse
 import asyncio
 import json
 import sys
@@ -10,7 +11,9 @@ import pytest
 from pi_event_helpers import assistant_done, assistant_error, assistant_start
 from tau_agent.messages import AssistantMessage, ToolCall
 from tau_agent.session import InMemorySessionStorage
+from tau_ai.env import OpenAICompatibleConfig
 from tau_ai.fake import FakeProvider
+from tau_coding.evo import benchmark_cli
 from tau_coding.evo.cli import read_api_key
 from tau_coding.evo.models import SkillRevision, SkillSnapshot, VerifierFeedback
 from tau_coding.evo.runner import run_task
@@ -48,6 +51,39 @@ def fake(message: AssistantMessage | None = None) -> FakeProvider:
             ]
         ]
     )
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("retries", [0, 2])
+async def test_benchmark_uses_manifest_provider_retry_limit(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, retries: int
+) -> None:
+    seen: list[int] = []
+
+    class StubProvider:
+        def __init__(self, config: OpenAICompatibleConfig) -> None:
+            seen.append(config.max_retries)
+
+        async def aclose(self) -> None:
+            pass
+
+    async def no_op(*args: object) -> None:
+        pass
+
+    monkeypatch.setattr(
+        benchmark_cli,
+        "read_experiment",
+        lambda root: ({"model": "test", "max_tokens": 4096, "provider_retries": retries}, []),
+    )
+    monkeypatch.setattr(benchmark_cli, "freeze_protocol", no_op)
+    monkeypatch.setattr(benchmark_cli, "read_api_key", lambda path: "test-key")
+    monkeypatch.setattr(benchmark_cli, "OpenAICompatibleProvider", StubProvider)
+    monkeypatch.setattr(benchmark_cli, "run_stream", no_op)
+
+    await benchmark_cli.run(
+        argparse.Namespace(experiment=tmp_path, arm="frozen", api_key_file=None)
+    )
+    assert seen == [retries]
 
 
 def test_store_compare_and_swap_rollback_and_corruption(tmp_path: Path) -> None:

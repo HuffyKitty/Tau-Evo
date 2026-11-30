@@ -26,11 +26,15 @@ def solver_digest() -> str:
             parts[path.relative_to(source).as_posix()] = ast.dump(
                 ast.parse(path.read_text("utf-8"))
             )
-    # Controller/reporting changes do not alter the solver. Freeze its actual adapter too.
+    # Controller/reporting changes do not alter the solver. Freeze the actual
+    # adapter and the CLI's provider construction used by benchmark runs.
     for filename, name in (("experiment.py", "solve_task"), ("swe.py", "TaskContainer")):
         tree = ast.parse((Path(__file__).parent / filename).read_text("utf-8"))
         node = next(node for node in tree.body if getattr(node, "name", None) == name)
         parts[filename + ":" + name] = ast.dump(node)
+    cli = ast.parse((Path(__file__).parent / "benchmark_cli.py").read_text("utf-8"))
+    provider_setup = next(node for node in cli.body if getattr(node, "name", None) == "run")
+    parts["benchmark_cli.py:run"] = ast.dump(provider_setup)
     return digest(json.dumps(parts, sort_keys=True))
 
 

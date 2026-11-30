@@ -44,10 +44,11 @@ def prepare(args: argparse.Namespace) -> None:
         response.raise_for_status()
     parquet = import_module("pyarrow.parquet")
     rows: list[dict[str, Any]] = parquet.read_table(io.BytesIO(response.content)).to_pylist()
-    tasks = sorted(
+    cohort = sorted(
         [row for row in rows if row["repo"] == args.repo],
         key=lambda row: row["instance_id"],
-    )[: args.limit]
+    )
+    tasks = cohort[args.offset : args.offset + args.limit]
     if len(tasks) != args.limit or args.limit < 2:
         raise ValueError("Requested sample size is not available in the selected repository")
     text = json.dumps(tasks, ensure_ascii=False, sort_keys=True)
@@ -61,7 +62,10 @@ def prepare(args: argparse.Namespace) -> None:
                 "dataset_revision": revision,
                 "tasks_sha256": digest(text),
                 "task_ids": [r["instance_id"] for r in tasks],
-                "selection": "lexicographic instance_id within one repo, before outcomes",
+                "selection": (
+                    "lexicographic instance_id within one repo, before outcomes; "
+                    f"offset={args.offset}, limit={args.limit}"
+                ),
                 "repo": args.repo,
                 "model": args.model,
                 "batch_size": args.batch_size,
@@ -69,11 +73,17 @@ def prepare(args: argparse.Namespace) -> None:
                 "solver_timeout": args.solver_timeout,
                 "eval_timeout": args.eval_timeout,
                 "max_tokens": 4096,
+                "provider_retries": args.provider_retries,
                 "sampling": "provider defaults; same settings for both arms",
                 "harness_version": "5.0.2",
                 "release_images": True,
                 "solver_policy": "current-code-only-v1; no upstream solutions or hidden artifacts",
-                "execution_policy": "progress-v2; no provider retries; exclude invalid pairs",
+                "execution_policy": (
+                    "progress-v2; retry transient provider failures only before response "
+                    "content; exclude invalid pairs"
+                    if args.provider_retries
+                    else "progress-v2; no provider retries; exclude invalid pairs"
+                ),
             },
             indent=2,
         ),
@@ -90,7 +100,7 @@ async def run(args: argparse.Namespace) -> None:
             base_url=DEEPSEEK_URL,
             provider_name="deepseek",
             max_tokens=config["max_tokens"],
-            max_retries=0,
+            max_retries=config.get("provider_retries", 0),
             timeout_seconds=90,
             infer_api_from_model=False,
         )
@@ -131,12 +141,24 @@ def main() -> None:
     init = sub.add_parser("prepare")
     init.add_argument("--repo", default="sympy/sympy")
     init.add_argument("--limit", type=int, default=10)
+    init.add_argument(
+        "--offset",
+        type=int,
+        default=0,
+        help="Skip this many sorted tasks before selecting the frozen sample",
+    )
     init.add_argument("--batch-size", type=int, default=2)
     init.add_argument("--model", default="deepseek-flash")
     init.add_argument("--revision", help="Exact dataset commit SHA; otherwise pin the current SHA")
     init.add_argument("--max-turns", type=int, default=20)
     init.add_argument("--solver-timeout", type=int, default=300)
     init.add_argument("--eval-timeout", type=int, default=1800)
+    init.add_argument(
+        "--provider-retries",
+        type=int,
+        default=0,
+        help="Retry transient provider errors before any response content (default: 0)",
+    )
     execute = sub.add_parser("run")
     execute.add_argument("--arm", choices=("frozen", "evolving"), required=True)
     execute.add_argument("--api-key-file", type=Path)
@@ -156,6 +178,10 @@ def main() -> None:
     if args.operation == "prepare":
         if min(args.batch_size, args.max_turns, args.solver_timeout, args.eval_timeout) < 1:
             parser.error("Budgets and batch size must be positive")
+        if args.offset < 0:
+            parser.error("Offset must be nonnegative")
+        if args.provider_retries < 0:
+            parser.error("Provider retries must be nonnegative")
         prepare(args)
     elif args.operation == "run":
         asyncio.run(run(args))
