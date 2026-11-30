@@ -258,6 +258,42 @@ def test_reflection_retains_early_trial_stop_reason_and_bounded_actions(tmp_path
     assert len(json.dumps(payload["trajectory"], ensure_ascii=False)) <= 24000
 
 
+def test_reflection_bounds_escaped_output_without_losing_both_ends(tmp_path: Path) -> None:
+    run = make_run("escaped", SkillSnapshot())
+    rows = []
+    for index in range(120):
+        rows.append(
+            {
+                "message": {
+                    "role": "assistant",
+                    "content": [
+                        {
+                            "type": "toolCall",
+                            "id": str(index),
+                            "name": "bash",
+                            "arguments": {"command": "\x00" * 2000},
+                        }
+                    ],
+                }
+            }
+        )
+        rows.append(
+            {
+                "message": {
+                    "role": "toolResult",
+                    "toolCallId": str(index),
+                    "content": [{"type": "text", "text": "\x00" * 2000}],
+                }
+            }
+        )
+    atomic_write(tmp_path / "runs/escaped/session.jsonl", "\n".join(json.dumps(r) for r in rows))
+    trajectory = reflection_context(run, tmp_path)["trajectory"]
+    assert len(json.dumps(trajectory, ensure_ascii=False)) <= 24000
+    assert trajectory["actions"][0]["turn"] == 1
+    assert trajectory["actions"][-1]["turn"] == 120
+    assert trajectory["omitted_calls"] == 120 - len(trajectory["actions"])
+
+
 def test_topic_selection_explains_negative_cases_and_legacy_general() -> None:
     library = SkillSnapshot(
         skills=(

@@ -93,10 +93,17 @@ def reflection_context(run: TaskRun, store_root: Path) -> dict[str, Any]:
     }
     # Escapes and tool metadata also count towards the bound; never cut serialized JSON.
     while len(json.dumps(trajectory, ensure_ascii=False)) > 24000:
+        shortened = False
         for action in actions:
             for key in ("command", "output"):
                 if len(action[key]) > 60:
                     action[key] = excerpt(action[key], max(60, len(action[key]) // 2))
+                    shortened = True
+        if not shortened:
+            # Escaped control characters and metadata can exceed the budget even
+            # at the minimum excerpt size. Drop middle actions, never loop forever.
+            actions.pop(len(actions) // 2)
+            trajectory["omitted_calls"] = total - len(actions)
     patch_path = directory / "solver.patch"
     patch = patch_path.read_text("utf-8") if patch_path.exists() else None
     return {
