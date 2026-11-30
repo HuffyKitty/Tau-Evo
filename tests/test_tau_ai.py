@@ -392,6 +392,51 @@ async def test_openai_compatible_provider_retries_read_error_before_content() ->
 
 
 @pytest.mark.anyio
+async def test_openai_compatible_provider_reports_exhausted_transport_error_type() -> None:
+    attempts = 0
+
+    class FailingStream(httpx.AsyncByteStream):
+        async def __aiter__(self) -> AsyncIterator[bytes]:
+            raise httpx.ReadError("stream dropped")
+            yield b""  # pragma: no cover
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        attempts += 1
+        return httpx.Response(
+            200,
+            stream=FailingStream(),
+            headers={"content-type": "text/event-stream"},
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        provider = OpenAICompatibleProvider(
+            OpenAICompatibleConfig(
+                api_key="test-key",
+                base_url="https://example.test/v1",
+                max_retries=2,
+                max_retry_delay_seconds=0,
+            ),
+            client=client,
+        )
+        events = await _collect(
+            provider.stream_response(
+                model="test-model",
+                system="You are Tau.",
+                messages=[UserMessage(content="hello")],
+                tools=[],
+            )
+        )
+
+    assert attempts == 3
+    assert isinstance(events[-1], AssistantErrorEvent)
+    assert events[-1].error.diagnostics[-1].details == {
+        "attempts": 3,
+        "error_type": "ReadError",
+    }
+
+
+@pytest.mark.anyio
 async def test_openai_compatible_provider_does_not_retry_after_partial_output() -> None:
     requests: list[httpx.Request] = []
 

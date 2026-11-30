@@ -110,8 +110,8 @@ def export(root: Path, output: Path) -> dict[str, Any]:
                     "body_sha256": digest(skill.body),
                 }
             )
-    if not learning_links:
-        raise ValueError("No evidence that a learned skill reached a subsequent batch")
+    # Zero exposure is a valid (and important) result of topic selection. Report
+    # it explicitly rather than making a completed comparison unreportable.
     result = {
         "manifest": json.loads((root / "experiment.json").read_text("utf-8")),
         "effective_eval_timeout": config["eval_timeout"],
@@ -133,6 +133,7 @@ def export(root: Path, output: Path) -> dict[str, Any]:
         "images": dict(zip(config["task_ids"], images["frozen"], strict=True)),
         "official_reports": reports,
         "learning_links": learning_links,
+        "skill_exposure_count": len(learning_links),
     }
     atomic_write(output, json.dumps(result, ensure_ascii=False, indent=2))
     return result
