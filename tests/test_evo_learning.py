@@ -18,7 +18,14 @@ from tau_coding.evo.experiment import (
     run_stream,
     verify_timeout_evidence,
 )
-from tau_coding.evo.learning import Compilation, Decision, apply_compilation, ask_json, reflect
+from tau_coding.evo.learning import (
+    Compilation,
+    Decision,
+    apply_compilation,
+    ask_json,
+    compile_lessons,
+    reflect,
+)
 from tau_coding.evo.models import (
     CandidateLesson,
     SkillSnapshot,
@@ -69,6 +76,65 @@ def test_compiler_grounding_merge_budget_and_production_boundary(tmp_path: Path)
             expected="empty",
             experiment_id="test",
         )
+
+
+@pytest.mark.anyio
+async def test_compiler_repairs_invalid_scope_without_activating_rejected_response(
+    tmp_path: Path,
+) -> None:
+    candidate = lesson()
+    decision = {
+        "action": "ADD",
+        "id": "symbolic-matrix-check",
+        "scope": "symbolic matrices",
+        "triggers": ["symbolic matrices"],
+        "body": "Verify neighboring matrix operations before changing simplification.",
+        "run_ids": [candidate.run_id],
+    }
+    provider = FakeProvider(
+        [
+            [assistant_start(), assistant_done(AssistantMessage(content=json.dumps(value)))]
+            for value in (
+                {"decisions": [decision]},
+                {"decisions": [dict(decision, scope="topic")]},
+            )
+        ]
+    )
+    result = await compile_lessons(
+        SkillSnapshot(),
+        (candidate,),
+        provider=provider,
+        model="fake",
+        output=tmp_path / "compilation.json",
+    )
+
+    assert len(provider.calls) == 2
+    assert result.skills[0].scope == "topic"
+    assert (tmp_path / "compilation-repair.json").exists()
+    assert not (tmp_path / "compilation-rejected.json").exists()
+
+
+@pytest.mark.anyio
+async def test_compiler_keeps_old_snapshot_after_two_invalid_responses(tmp_path: Path) -> None:
+    candidate = lesson()
+    bad = {"decisions": [{"action": "ADD", "id": "x", "scope": "general"}]}
+    provider = FakeProvider(
+        [
+            [assistant_start(), assistant_done(AssistantMessage(content=json.dumps(bad)))],
+            [assistant_start(), assistant_done(AssistantMessage(content=json.dumps(bad)))],
+        ]
+    )
+    current = SkillSnapshot()
+    result = await compile_lessons(
+        current,
+        (candidate,),
+        provider=provider,
+        model="fake",
+        output=tmp_path / "compilation.json",
+    )
+
+    assert result == current
+    assert (tmp_path / "compilation-rejected.json").exists()
 
 
 def test_official_report_requires_authoritative_evidence() -> None:

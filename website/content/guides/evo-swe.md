@@ -93,6 +93,12 @@ in that arm's `experimental-skills` store with a compare-and-swap version check.
 This is experimental activation, not human review or held-out validation. Normal
 `tau-evo publish` retains its explicit reviewed-publication requirement.
 
+If a compiler response fails validation, one separately cached correction call
+may repair its format; both responses remain in the batch audit. If the
+correction also fails, that batch keeps its prior snapshot and records
+`compilation-rejected.json`. Correction tokens count as learning overhead, and
+no rejected response is activated.
+
 Automatic ADD/MERGE/REVISE now requires `scope: topic` and 1–8 short literal
 triggers (each at most 48 characters and four words). The compiler must SKIP
 generic progress reminders; the controller handles those directly. Human-authored
