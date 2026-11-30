@@ -73,6 +73,7 @@ def prepare(args: argparse.Namespace) -> None:
                 "harness_version": "5.0.2",
                 "release_images": True,
                 "solver_policy": "current-code-only-v1; no upstream solutions or hidden artifacts",
+                "execution_policy": "progress-v2; no provider retries; exclude invalid pairs",
             },
             indent=2,
         ),

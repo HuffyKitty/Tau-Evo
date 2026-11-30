@@ -54,6 +54,7 @@ async def solve_task(
     atomic_write(destination / "image.json", json.dumps({"image": pinned}))
     try:
         await container.start()
+        capabilities = await container.capabilities()
         print(f"  SOLVE {task_id}", flush=True)
         record = await run_task(
             store=store,
@@ -67,6 +68,7 @@ async def solve_task(
             max_turns=config["max_turns"],
             timeout_seconds=config["solver_timeout"],
             skill_snapshot=snapshot,
+            inspect_patch=container.patch_state,
             system_context=(
                 "All repository files are INSIDE the bash tool's isolated container at /testbed. "
                 "Python uses the activated testbed environment. Use the bash tool to inspect and "
@@ -77,12 +79,17 @@ async def solve_task(
                 "containing future fixes, or benchmark artifacts outside /testbed. "
                 "No internet is available inside the task container. Reproduce the problem, "
                 "implement a focused fix early, then test it. Avoid repeated speculative searches. "
-                f"You have at most {config['max_turns']} model turns; leave time to edit and test."
+                f"At most {config['max_turns']} model turns; leave time to edit and test.\n"
+                + capabilities
+                + "\nIf pytest is absent, inspect the repository test instructions/bin/test. "
+                "Do not install dependencies through the network."
             ),
         )
         # Score partial patches after solver timeout/turn-limit too; solver state is separate.
         patch = await container.patch()
         atomic_write(destination / "model.patch", patch)
+        atomic_write(store.root / "runs" / record.run_id / "solver.patch", patch)
+        record = record.model_copy(update={"patch_state": "present" if patch else "empty"})
         print(f"  SCORE {task_id} patch_bytes={len(patch.encode())}", flush=True)
         score_task = dict(task, image=pinned)
         feedback = await official_score(
@@ -164,6 +171,12 @@ async def run_stream(
                         store=store,
                         snapshot=snapshot,
                         destination=destination,
+                    )
+                if not run.execution_valid:
+                    raise RuntimeError(
+                        f"Solver response failed for {task['instance_id']} ({run.error_type}); "
+                        "artifacts retained, no learning or automatic replay. "
+                        "Use a new declared experiment for a paired retry."
                     )
                 if run.feedback is None or run.feedback.status == "unknown":
                     raise RuntimeError(f"Scoring infrastructure failed for {task['instance_id']}")
@@ -406,6 +419,7 @@ def summarize(root: Path) -> dict[str, Any]:
                 learning_tokens += data.get("usage", {}).get("totalTokens", 0)
         summary["arms"][arm] = {
             "completed": len(records),
+            "invalid_executions": sum(not r.execution_valid for r in records),
             "passed": passed,
             "pass_rate_of_planned": passed / len(tasks),
             "solver_tokens": sum(r.usage.total_tokens for r in records),
@@ -416,6 +430,7 @@ def summarize(root: Path) -> dict[str, Any]:
                     "id": r.task_id,
                     "status": r.status,
                     "stop_reason": r.error_type,
+                    "execution_valid": r.execution_valid,
                     "verdict": r.feedback.status if r.feedback else "unknown",
                     "verdict_reason": r.feedback.reason if r.feedback else "missing",
                     "turns": r.turns,
@@ -437,6 +452,8 @@ def summarize(root: Path) -> dict[str, Any]:
         and task_id in evolving
         and frozen[task_id]["verdict"] != "unknown"
         and evolving[task_id]["verdict"] != "unknown"
+        and frozen[task_id]["execution_valid"]
+        and evolving[task_id]["execution_valid"]
     ]
     summary["paired"] = {
         "count": len(pairs),

@@ -82,14 +82,18 @@ are not coupled to the DeepSeek CLI.
 
 ## Selection and provenance
 
-Selection is deterministic: matching trigger substrings rank by count, then
-stable skill ID; general skills can match any task. The limit is three skills
+Selection is deterministic: case-insensitive literal topic phrases with word
+boundaries rank by match count, then stable skill ID. Triggers must be short
+(1–8 phrases, each at most 48 characters and four words); matching does not infer
+synonyms or plurals. Human-authored general skills can match any task; legacy
+compiler-generated general skills require rescoping and are excluded. Every
+candidate gets a recorded match/exclusion reason. The limit is three skills
 and 8,000 UTF-8 bytes of rendered skill bodies by default. This is an exact byte
 budget, not a claim about model tokenization. Use `--max-skills` and
 `--max-bytes` to change it, or zero to run a no-skill baseline.
 
 Each task receives a fresh CodingSession with ambient skill discovery and
-filesystem extension discovery disabled. Reviewed guidance is injected into the
+filesystem extension discovery disabled. Selected guidance is injected into the
 system prompt; the original task text remains intact. Each record contains:
 
 - Exact selected skill bodies, snapshot version, and selection budgets.
@@ -97,6 +101,11 @@ system prompt; the original task text remains intact. Each record contains:
 - Model/provider identity, Tau version, task ID, time and turn limits.
 - Execution status, tool-call count, token usage and external verification.
 - A durable Tau session with a `tau.evo` custom entry linking the run.
+
+Automatically generated guidance is labelled experimental, never reviewed.
+The [SWE-bench adapter](../evo-swe/) also supplies symmetric budget/worktree
+progress reminders and structured reflection evidence. These controller changes
+require a fresh frozen experiment; they do not establish RSI effectiveness.
 
 The local `system.txt` and `session.jsonl` contain full task context and tool
 outputs. Treat them as private experiment data; only publish reviewed summaries.
@@ -130,7 +139,7 @@ runner for clean comparisons and external verification.
 ## Deterministic tests
 
 ```bash
-uv run pytest -q tests/test_evo.py tests/test_evo_learning.py
+uv run pytest -q tests/test_evo.py tests/test_evo_learning.py tests/test_evo_feedback.py
 uv run ruff check .
 uv run mypy --follow-imports=silent src/tau_coding/evo src/tau_coding/extensions/evo_harness
 ```

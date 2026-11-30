@@ -87,7 +87,8 @@ def test_merge_accepts_existing_lineage_but_requires_new_failed_evidence() -> No
     add = Decision(
         action="ADD",
         id="procedure",
-        scope="general",
+        scope="topic",
+        triggers=("symbolic",),
         body="Old procedure",
         run_ids=(old.run_id,),
     )

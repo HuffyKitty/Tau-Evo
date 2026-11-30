@@ -59,12 +59,20 @@ class SkillSnapshot(Record):
         return digest(json.dumps(self.model_dump(mode="json"), sort_keys=True))
 
 
+class SelectionDecision(Record):
+    id: str
+    matched_triggers: tuple[str, ...] = ()
+    selected: bool = False
+    reason: str
+
+
 class Selection(Record):
     snapshot: str
     skills: tuple[SkillRevision, ...]
     bytes_used: int
     max_bytes: int
     max_skills: int
+    decisions: tuple[SelectionDecision, ...] = ()
 
 
 class VerifierFeedback(Record):
@@ -97,6 +105,15 @@ class TaskRun(Record):
     usage: Usage = Field(default_factory=Usage)
     feedback: VerifierFeedback | None = None
     error_type: str | None = None
+    patch_state: Literal["unknown", "empty", "present"] = "unknown"
+    first_edit_turn: int | None = None
+
+    @property
+    def execution_valid(self) -> bool:
+        """Budget stops are solver outcomes; transport/setup/cancellation errors are not."""
+        return self.status in {"completed", "timeout"} or (
+            self.status == "error" and self.error_type in {"TurnLimit", "OutputTokenLimit"}
+        )
 
 
 class CandidateLesson(Record):

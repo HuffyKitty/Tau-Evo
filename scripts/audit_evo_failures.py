@@ -14,6 +14,7 @@ import json
 import re
 from collections import Counter
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import AsyncMock, patch
 
 from tau_agent.messages import Usage
@@ -137,7 +138,10 @@ async def audit(root: Path) -> dict:
                 continue
             response = {"lesson": "audit placeholder", "trigger": "audit", "scope_hint": "general"}
             mock = AsyncMock(return_value=(response, Usage()))
-            with patch.object(learning, "ask_json", mock):
+            with (
+                TemporaryDirectory(prefix="tau-evo-audit-") as temporary,
+                patch.object(learning, "ask_json", mock),
+            ):
                 await learning.reflect(
                     run,
                     provider=None,
@@ -145,29 +149,36 @@ async def audit(root: Path) -> dict:
                     store_root=store_root,
                     problem=task["problem_statement"],
                     repo=task["repo"],
-                    output=directory / "reflection.json",
+                    output=Path(temporary) / "reflection.json",
                 )
             if mock.call_count != 1:
                 raise ValueError("Reflection did not reach the intercepted model call")
             payload_text = mock.call_args.args[3]
             payload = json.loads(payload_text)
             trajectory = payload["trajectory"]
-            try:
-                for line in trajectory.splitlines():
-                    json.loads(line)
+            if isinstance(trajectory, dict):
+                retained = sorted({a["turn"] for a in trajectory["actions"]})
+                trajectory_text = json.dumps(trajectory, ensure_ascii=False)
                 valid = True
-            except json.JSONDecodeError:
-                valid = False
+            else:
+                trajectory_text = trajectory
+                try:
+                    for line in trajectory.splitlines():
+                        json.loads(line)
+                    valid = True
+                except json.JSONDecodeError:
+                    valid = False
             reflections.append(
                 {
                     "task_id": run.task_id,
                     "input_keys": list(payload),
                     "input_sha256": digest(payload_text),
-                    "trajectory_chars": len(trajectory),
+                    "trajectory_chars": len(trajectory_text),
                     "whole_assistant_turns_retained": retained,
-                    "valid_jsonl": valid,
-                    "contains_turnlimit": "TurnLimit" in trajectory,
-                    "contains_identity_monkeypatch": "Identity._entry = _entry" in trajectory,
+                    "structured_trajectory": isinstance(trajectory, dict),
+                    "valid_records": valid,
+                    "contains_turnlimit": "TurnLimit" in payload_text,
+                    "contains_identity_monkeypatch": "Identity._entry = _entry" in trajectory_text,
                 }
             )
     selected = [skill for run in runs for skill in run["selections"]]
