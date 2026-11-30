@@ -44,10 +44,11 @@ def prepare(args: argparse.Namespace) -> None:
         response.raise_for_status()
     parquet = import_module("pyarrow.parquet")
     rows: list[dict[str, Any]] = parquet.read_table(io.BytesIO(response.content)).to_pylist()
-    tasks = sorted(
+    cohort = sorted(
         [row for row in rows if row["repo"] == args.repo],
         key=lambda row: row["instance_id"],
-    )[: args.limit]
+    )
+    tasks = cohort[args.offset : args.offset + args.limit]
     if len(tasks) != args.limit or args.limit < 2:
         raise ValueError("Requested sample size is not available in the selected repository")
     text = json.dumps(tasks, ensure_ascii=False, sort_keys=True)
@@ -61,7 +62,10 @@ def prepare(args: argparse.Namespace) -> None:
                 "dataset_revision": revision,
                 "tasks_sha256": digest(text),
                 "task_ids": [r["instance_id"] for r in tasks],
-                "selection": "lexicographic instance_id within one repo, before outcomes",
+                "selection": (
+                    "lexicographic instance_id within one repo, before outcomes; "
+                    f"offset={args.offset}, limit={args.limit}"
+                ),
                 "repo": args.repo,
                 "model": args.model,
                 "batch_size": args.batch_size,
@@ -131,6 +135,12 @@ def main() -> None:
     init = sub.add_parser("prepare")
     init.add_argument("--repo", default="sympy/sympy")
     init.add_argument("--limit", type=int, default=10)
+    init.add_argument(
+        "--offset",
+        type=int,
+        default=0,
+        help="Skip this many sorted tasks before selecting the frozen sample",
+    )
     init.add_argument("--batch-size", type=int, default=2)
     init.add_argument("--model", default="deepseek-flash")
     init.add_argument("--revision", help="Exact dataset commit SHA; otherwise pin the current SHA")
@@ -156,6 +166,8 @@ def main() -> None:
     if args.operation == "prepare":
         if min(args.batch_size, args.max_turns, args.solver_timeout, args.eval_timeout) < 1:
             parser.error("Budgets and batch size must be positive")
+        if args.offset < 0:
+            parser.error("Offset must be nonnegative")
         prepare(args)
     elif args.operation == "run":
         asyncio.run(run(args))

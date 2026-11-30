@@ -20,6 +20,11 @@ uv run --extra benchmark tau-evo-swe --experiment .tau-evo/swe-lite-10 prepare -
 uv run --extra benchmark tau-evo-swe --experiment .tau-evo/swe-lite-10 preflight
 ```
 
+To select a later, nonoverlapping slice from the same repository, add
+`--offset <count>` to `prepare`. Selection sorts instance IDs first and records
+the offset and limit in `experiment.json`. Freeze the exact dataset revision,
+task list, budgets and analysis rules before running either arm.
+
 `prepare` downloads `SWE-bench/SWE-bench_Lite` at a recorded Hugging Face
 revision. It selects the first ten lexicographically sorted IDs in one repository,
 before outcomes are observed. The manifest freezes the task data checksum, order,
