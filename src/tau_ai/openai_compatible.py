@@ -498,6 +498,23 @@ class _ChatStreamParser:
             self.fatal = True
             return [ProviderErrorEvent(message="Provider returned invalid JSON chunk")], True
 
+        # DeepSeek can report a generation failure in the final HTTP 200 SSE
+        # chunk with no choices and no [DONE]. Do not turn that into a success.
+        error = chunk.get("error")
+        if isinstance(error, Mapping):
+            self.fatal = True
+            message = error.get("message")
+            error_type = error.get("type")
+            error_message = "Provider stream failed"
+            if isinstance(message, str) and message:
+                error_message = message
+            return [
+                ProviderErrorEvent(
+                    message=error_message,
+                    data={"error_type": error_type} if isinstance(error_type, str) else None,
+                )
+            ], True
+
         # The final usage chunk (from stream_options) carries usage at the top
         # level and often has empty choices.
         chunk_usage = chunk.get("usage")

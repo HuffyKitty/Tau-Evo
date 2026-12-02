@@ -1196,6 +1196,43 @@ async def test_openai_compatible_provider_streams_reasoning_content() -> None:
 
 
 @pytest.mark.anyio
+@pytest.mark.parametrize("preceding_content", [False, True])
+async def test_openai_compatible_provider_reports_stream_error_chunk(
+    preceding_content: bool,
+) -> None:
+    content = 'data: {"choices":[{"delta":{"content":"partial"}}]}\n\n' if preceding_content else ""
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            text=(
+                content + 'data: {"error":{"type":"api_error","message":"Generation failed"},'
+                '"choices":[],"usage":{"completion_tokens":1}}\n\n'
+            ),
+            headers={"content-type": "text/event-stream"},
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        provider = OpenAICompatibleProvider(
+            OpenAICompatibleConfig(api_key="test-key", base_url="https://example.test/v1"),
+            client=client,
+        )
+        events = await _collect(
+            provider.stream_response(
+                model="deepseek-flash",
+                system="You are Tau.",
+                messages=[UserMessage(content="Say ok")],
+                tools=[],
+            )
+        )
+
+    assert isinstance(events[-1], AssistantErrorEvent)
+    assert events[-1].error.error_message == "Generation failed"
+    assert events[-1].error.diagnostics[0].details == {"error_type": "api_error"}
+    assert not any(isinstance(event, AssistantDoneEvent) for event in events)
+
+
+@pytest.mark.anyio
 async def test_openai_compatible_provider_replays_persisted_reasoning() -> None:
     requests: list[httpx.Request] = []
 
