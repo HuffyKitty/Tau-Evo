@@ -38,6 +38,14 @@ def solver_digest() -> str:
     return digest(json.dumps(parts, sort_keys=True))
 
 
+def controller_digest() -> str:
+    """Freeze batch scheduling, including the invalid-execution policy."""
+
+    tree = ast.parse((Path(__file__).parent / "experiment.py").read_text("utf-8"))
+    node = next(node for node in tree.body if getattr(node, "name", None) == "run_stream")
+    return digest(ast.dump(node))
+
+
 async def freeze_protocol(root: Path) -> None:
     code, output = await command(
         ["docker", "image", "inspect", "tau-evo-grader:5.0.2", "--format", "{{.Id}}"]
@@ -48,6 +56,7 @@ async def freeze_protocol(root: Path) -> None:
         "grader_image_id": output.strip(),
         "swebench": "5.0.2",
         "solver_sha256": solver_digest(),
+        "controller_sha256": controller_digest(),
         "manifest_sha256": digest((root / "experiment.json").read_text("utf-8")),
         "learning_sha256": digest(
             ast.dump(ast.parse((Path(__file__).parent / "learning.py").read_text("utf-8")))

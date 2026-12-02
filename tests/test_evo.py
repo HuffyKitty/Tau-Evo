@@ -5,6 +5,7 @@ import asyncio
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -84,6 +85,81 @@ async def test_benchmark_uses_manifest_provider_retry_limit(
         argparse.Namespace(experiment=tmp_path, arm="frozen", api_key_file=None)
     )
     assert seen == [retries]
+
+
+def test_benchmark_freezes_topic_sample_before_offset(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rows = [
+        {
+            "instance_id": "django__django-4",
+            "repo": "django/django",
+            "problem_statement": "migration log",
+        },
+        {
+            "instance_id": "django__django-3",
+            "repo": "django/django",
+            "problem_statement": "migrations",
+        },
+        {
+            "instance_id": "django__django-2",
+            "repo": "django/django",
+            "problem_statement": "Migration state",
+        },
+        {
+            "instance_id": "django__django-1",
+            "repo": "django/django",
+            "problem_statement": "migration plan",
+        },
+        {"instance_id": "sympy__sympy-0", "repo": "sympy/sympy", "problem_statement": "migration"},
+    ]
+
+    class FakeResponse:
+        content = b"parquet"
+
+        def raise_for_status(self) -> None:
+            pass
+
+    class FakeClient:
+        def __enter__(self) -> "FakeClient":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            pass
+
+        def get(self, url: str) -> FakeResponse:
+            return FakeResponse()
+
+    monkeypatch.setattr(benchmark_cli.httpx, "Client", lambda **kwargs: FakeClient())
+    monkeypatch.setattr(
+        benchmark_cli,
+        "import_module",
+        lambda name: SimpleNamespace(
+            read_table=lambda source: SimpleNamespace(to_pylist=lambda: rows)
+        ),
+    )
+    benchmark_cli.prepare(
+        argparse.Namespace(
+            experiment=tmp_path / "experiment",
+            revision="0" * 40,
+            repo="django/django",
+            issue_keyword="migration",
+            offset=1,
+            limit=2,
+            batch_size=1,
+            model="fake",
+            max_turns=2,
+            solver_timeout=10,
+            eval_timeout=10,
+            provider_retries=2,
+            continue_invalid_executions=True,
+        )
+    )
+    root = tmp_path / "experiment"
+    config = json.loads((root / "experiment.json").read_text("utf-8"))
+    assert config["task_ids"] == ["django__django-2", "django__django-4"]
+    assert config["issue_keyword"] == "migration"
+    assert config["continue_invalid_executions"] is True
 
 
 def test_store_compare_and_swap_rollback_and_corruption(tmp_path: Path) -> None:

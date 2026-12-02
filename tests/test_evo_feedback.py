@@ -204,6 +204,57 @@ async def test_provider_fault_stops_stream_and_is_excluded_from_pairs(tmp_path: 
     assert summarize(tmp_path)["paired"]["count"] == 0
 
 
+@pytest.mark.anyio
+async def test_declared_invalid_policy_continues_without_replay_or_learning(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tasks = [
+        {"instance_id": task_id, "repo": "repo", "problem_statement": "Fix"}
+        for task_id in ("fault", "next")
+    ]
+    data = json.dumps(tasks)
+    atomic_write(tmp_path / "tasks.json", data)
+    atomic_write(
+        tmp_path / "experiment.json",
+        json.dumps(
+            {
+                "experiment_id": "continue",
+                "model": "fake",
+                "batch_size": 1,
+                "task_ids": [task["instance_id"] for task in tasks],
+                "tasks_sha256": digest(data),
+                "continue_invalid_executions": True,
+            }
+        ),
+    )
+    for task in tasks:
+        valid = make_run(task["instance_id"], SkillSnapshot(), "passed")
+        atomic_write(
+            tmp_path / "frozen" / "tasks" / task["instance_id"] / "result.json",
+            valid.model_dump_json(),
+        )
+    invalid = make_run("fault", SkillSnapshot()).model_copy(
+        update={"status": "error", "error_type": "ProviderError"}
+    )
+    atomic_write(tmp_path / "evolving/tasks/fault/result.json", invalid.model_dump_json())
+    attempted: list[str] = []
+
+    async def solve(task: dict[str, Any], **kwargs: Any) -> Any:
+        attempted.append(task["instance_id"])
+        run = make_run(task["instance_id"], kwargs["snapshot"], "passed")
+        atomic_write(kwargs["destination"] / "result.json", run.model_dump_json())
+        return run
+
+    monkeypatch.setattr("tau_coding.evo.experiment.solve_task", solve)
+    result = await run_stream(tmp_path, "evolving", FakeProvider([]))
+    assert attempted == ["next"]
+    assert result["arms"]["evolving"]["invalid_executions"] == 1
+    assert result["paired"]["count"] == 1
+    assert (tmp_path / "evolving/batches/0/complete.json").exists()
+    assert (tmp_path / "evolving/batches/1/complete.json").exists()
+    assert not (tmp_path / "evolving/tasks/fault/lesson.json").exists()
+
+
 def test_reflection_retains_early_trial_stop_reason_and_bounded_actions(tmp_path: Path) -> None:
     run = make_run("case", SkillSnapshot()).model_copy(
         update={

@@ -24,6 +24,10 @@ To select a later, nonoverlapping slice from the same repository, add
 `--offset <count>` to `prepare`. Selection sorts instance IDs first and records
 the offset and limit in `experiment.json`. Freeze the exact dataset revision,
 task list, budgets and analysis rules before running either arm.
+For a topic-focused pipeline check, `--issue-keyword <literal>` filters issue
+statements by a whole-word phrase before applying the offset. Record this
+sampling rule before observing model outcomes; a topic-focused sample does not
+represent the full benchmark.
 
 `prepare` downloads `SWE-bench/SWE-bench_Lite` at a recorded Hugging Face
 revision. It selects the first ten lexicographically sorted IDs in one repository,
@@ -37,9 +41,14 @@ before response content; a failed partial response still invalidates the task.
 The default remains zero, and retries add model requests outside the solver
 turn limit. Report the limit when comparing runs; the current session record
 does not retain successful retry counts.
+`prepare --continue-invalid-executions` records a separate opt-in policy for
+intermittent solver failures. It retains and scores each invalid run, then moves
+to the next task without replaying the failed solver. Invalid runs cannot create
+lessons and are excluded from valid paired comparisons. Scoring infrastructure
+errors still stop the stream. The default remains to stop on an invalid run.
 
-The first `preflight` or `run` also pins the solver implementation hash, manifest
-hash, and Linux grader image ID. Subsequent calls refuse changes. Use a new
+The first `preflight` or `run` also pins the solver, batch controller, and manifest
+hashes plus the Linux grader image ID. Subsequent calls refuse changes. Use a new
 experiment directory after changing the solver or budgets. The other arm reuses
 each task's recorded registry image digest, avoiding mutable-tag drift.
 
@@ -132,13 +141,15 @@ commands and outputs have separate excerpt limits. The exact redacted input is
 stored in `reflection.input.json`, and cached learning responses bind to the input
 hash. Changed or legacy unbound inputs cannot silently reuse a cached response.
 
-Provider/response/setup errors stop the stream before learning and are excluded
-from valid paired comparisons. Saved partial patches can still have official
-scores, reported separately from execution validity. By default there are no
+Provider/response/setup errors are excluded from valid paired comparisons.
+With the opt-in continuation policy, they are recorded and the next task is
+attempted; otherwise they stop the stream before learning. Saved partial
+patches can still have official scores, reported separately from execution
+validity. By default there are no
 automatic paid retries. A prepared nonzero provider retry limit permits only
 content-free transient request retries under the same limit for both arms.
-Failed partial responses still stop the experiment; declare a fresh paired
-experiment to retry. Budget exhaustion is
+Failed partial responses invalidate that task. Declare a fresh paired
+experiment to retry a solver task. Budget exhaustion is
 recorded separately and can still yield a valid partial-patch score.
 
 These changes require a **new experiment directory**. The protocol now freezes
@@ -179,8 +190,9 @@ The experiment directory contains:
 Repeating `run` skips completed batches and task results. An interrupted task
 without a result is not silently replayed. Inspect its artifacts and process
 state first. A stale `stream.lock` likewise requires inspection before removal.
-The lock serializes both arms. Malformed learning responses stop before activation;
-there are no hidden model retries or free repair calls.
+The lock serializes both arms. Malformed learning responses are audited; Compile
+gets at most one separately cached correction call before keeping the prior
+snapshot. There are no hidden model retries or free repair calls.
 
 When only grading failed, preserve the original solver patch and retry scoring:
 
