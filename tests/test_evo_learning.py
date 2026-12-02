@@ -408,7 +408,7 @@ async def test_rescore_reuses_patch_and_never_reexecutes_solver(
 
 
 @pytest.mark.anyio
-async def test_protocol_refuses_changed_solver_or_grader(
+async def test_protocol_refuses_changed_solver_or_controller(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -423,6 +423,10 @@ async def test_protocol_refuses_changed_solver_or_grader(
     await freeze_protocol(tmp_path)
     await freeze_protocol(tmp_path)
     monkeypatch.setattr("tau_coding.evo.provenance.solver_digest", lambda: "solver-v2")
+    with pytest.raises(ValueError, match="changed"):
+        await freeze_protocol(tmp_path)
+    monkeypatch.setattr("tau_coding.evo.provenance.solver_digest", lambda: "solver-v1")
+    monkeypatch.setattr("tau_coding.evo.provenance.controller_digest", lambda: "controller-v2")
     with pytest.raises(ValueError, match="changed"):
         await freeze_protocol(tmp_path)
 

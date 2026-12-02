@@ -172,14 +172,21 @@ async def run_stream(
                         snapshot=snapshot,
                         destination=destination,
                     )
+                if run.feedback is None or run.feedback.status == "unknown":
+                    raise RuntimeError(f"Scoring infrastructure failed for {task['instance_id']}")
                 if not run.execution_valid:
+                    if config.get("continue_invalid_executions", False):
+                        print(
+                            f"  INVALID {task['instance_id']}: {run.error_type}; "
+                            "excluded from learning/pairs",
+                            flush=True,
+                        )
+                        continue
                     raise RuntimeError(
                         f"Solver response failed for {task['instance_id']} ({run.error_type}); "
                         "artifacts retained, no learning or automatic replay. "
                         "Use a new declared experiment for a paired retry."
                     )
-                if run.feedback is None or run.feedback.status == "unknown":
-                    raise RuntimeError(f"Scoring infrastructure failed for {task['instance_id']}")
                 if arm == "evolving" and start + config["batch_size"] < len(tasks):
                     lesson_path = destination / "lesson.json"
                     lesson: CandidateLesson | None

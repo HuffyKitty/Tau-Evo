@@ -6,6 +6,7 @@ import argparse
 import asyncio
 import io
 import json
+import re
 from importlib import import_module
 from pathlib import Path
 from typing import Any
@@ -48,6 +49,9 @@ def prepare(args: argparse.Namespace) -> None:
         [row for row in rows if row["repo"] == args.repo],
         key=lambda row: row["instance_id"],
     )
+    if args.issue_keyword:
+        keyword = re.compile(r"(?<!\w)" + re.escape(args.issue_keyword.casefold()) + r"(?!\w)")
+        cohort = [row for row in cohort if keyword.search(row["problem_statement"].casefold())]
     tasks = cohort[args.offset : args.offset + args.limit]
     if len(tasks) != args.limit or args.limit < 2:
         raise ValueError("Requested sample size is not available in the selected repository")
@@ -63,9 +67,11 @@ def prepare(args: argparse.Namespace) -> None:
                 "tasks_sha256": digest(text),
                 "task_ids": [r["instance_id"] for r in tasks],
                 "selection": (
-                    "lexicographic instance_id within one repo, before outcomes; "
+                    "lexicographic instance_id within one repo and optional issue keyword, "
+                    "before outcomes; "
                     f"offset={args.offset}, limit={args.limit}"
                 ),
+                "issue_keyword": args.issue_keyword,
                 "repo": args.repo,
                 "model": args.model,
                 "batch_size": args.batch_size,
@@ -74,15 +80,20 @@ def prepare(args: argparse.Namespace) -> None:
                 "eval_timeout": args.eval_timeout,
                 "max_tokens": 4096,
                 "provider_retries": args.provider_retries,
+                "continue_invalid_executions": args.continue_invalid_executions,
                 "sampling": "provider defaults; same settings for both arms",
                 "harness_version": "5.0.2",
                 "release_images": True,
                 "solver_policy": "current-code-only-v1; no upstream solutions or hidden artifacts",
                 "execution_policy": (
-                    "progress-v2; retry transient provider failures only before response "
-                    "content; exclude invalid pairs"
-                    if args.provider_retries
-                    else "progress-v2; no provider retries; exclude invalid pairs"
+                    "progress-v2; transient retries only before response content; "
+                    f"provider_retries={args.provider_retries}; "
+                    "exclude invalid pairs; "
+                    + (
+                        "continue after recorded invalid executions"
+                        if args.continue_invalid_executions
+                        else "stop on invalid execution"
+                    )
                 ),
             },
             indent=2,
@@ -140,6 +151,10 @@ def main() -> None:
     sub = parser.add_subparsers(dest="operation", required=True)
     init = sub.add_parser("prepare")
     init.add_argument("--repo", default="sympy/sympy")
+    init.add_argument(
+        "--issue-keyword",
+        help="Keep only issues containing this literal whole-word phrase before taking the offset",
+    )
     init.add_argument("--limit", type=int, default=10)
     init.add_argument(
         "--offset",
@@ -158,6 +173,11 @@ def main() -> None:
         type=int,
         default=0,
         help="Retry transient provider errors before any response content (default: 0)",
+    )
+    init.add_argument(
+        "--continue-invalid-executions",
+        action="store_true",
+        help="Keep invalid runs and continue to later tasks; exclude them from learning and pairs",
     )
     execute = sub.add_parser("run")
     execute.add_argument("--arm", choices=("frozen", "evolving"), required=True)
@@ -182,6 +202,10 @@ def main() -> None:
             parser.error("Offset must be nonnegative")
         if args.provider_retries < 0:
             parser.error("Provider retries must be nonnegative")
+        if args.issue_keyword is not None and (
+            not args.issue_keyword.strip() or len(args.issue_keyword) > 48
+        ):
+            parser.error("Issue keyword must be a nonempty literal phrase of at most 48 characters")
         prepare(args)
     elif args.operation == "run":
         asyncio.run(run(args))
