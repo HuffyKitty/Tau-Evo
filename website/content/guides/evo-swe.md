@@ -94,6 +94,11 @@ Tasks within one batch all receive the snapshot captured at the batch start.
 Neither successes nor infrastructure errors generate lessons. The last batch
 does not learn, since this experiment has no subsequent tasks.
 
+Reflect checks that its trigger is a short literal phrase in the issue. If a
+response fails validation, one separately cached correction call may repair it.
+Both responses remain in the audit. A second invalid response records a rejection
+and yields no lesson; it cannot block later tasks or create an unchecked skill.
+
 Compile supports ADD, MERGE, REVISE, and SKIP. Each change must cite a current failed
 candidate. MERGE/REVISE may additionally cite the same target skill's existing
 evidence. Unknown evidence, conflicting actions, invalid IDs, or
@@ -193,6 +198,12 @@ state first. A stale `stream.lock` likewise requires inspection before removal.
 The lock serializes both arms. Malformed learning responses are audited; Compile
 gets at most one separately cached correction call before keeping the prior
 snapshot. There are no hidden model retries or free repair calls.
+
+Changing the learning implementation after a run starts requires a new protocol.
+For an exploratory fork that reuses completed solver records, pin a
+`lineage.json` hash in the new manifest and retain per-file hashes of inherited
+artifacts. The report exporter checks those hashes. Such a fork is an amended
+experiment and cannot be presented as an independent preregistered comparison.
 
 When only grading failed, preserve the original solver patch and retry scoring:
 

@@ -33,6 +33,7 @@ from tau_coding.evo.models import (
     VerifierFeedback,
     digest,
 )
+from tau_coding.evo.provenance import verify_lineage
 from tau_coding.evo.selection import select_skills
 from tau_coding.evo.store import SkillStore, atomic_write
 from tau_coding.evo.swe import interpret_report, official_score
@@ -222,12 +223,79 @@ async def test_success_and_unknown_never_trigger_reflection(tmp_path: Path) -> N
 
 
 @pytest.mark.anyio
+async def test_reflection_repairs_overlong_trigger_without_rewriting_first_response(
+    tmp_path: Path,
+) -> None:
+    run = make_run("failed", SkillSnapshot())
+    store = SkillStore(tmp_path / "skills")
+    atomic_write(store.root / "runs" / run.run_id / "session.jsonl", "")
+    first = {
+        "lesson": "Check duplicate migration rows before updating.",
+        "trigger": "duplicate key value violates unique constraint",
+        "scope_hint": "general",
+    }
+    repaired = dict(first, trigger="duplicate key", scope_hint="topic")
+    provider = FakeProvider(
+        [
+            [assistant_start(), assistant_done(AssistantMessage(content=json.dumps(value)))]
+            for value in (first, repaired)
+        ]
+    )
+    output = tmp_path / "reflection.json"
+    result = await reflect(
+        run,
+        provider=provider,
+        model="fake",
+        store_root=store.root,
+        problem="Migration UPDATE fails: duplicate key value violates unique constraint",
+        repo="django/django",
+        output=output,
+    )
+    assert result is not None and result.trigger == "duplicate key"
+    assert result.scope_hint == "topic"
+    assert json.loads(json.loads(output.read_text("utf-8"))["response"]) == first
+    assert (tmp_path / "reflection-repair.json").exists()
+    assert not (tmp_path / "reflection-rejected.json").exists()
+    assert len(provider.calls) == 2
+
+
+@pytest.mark.anyio
+async def test_reflection_skips_after_two_invalid_triggers(tmp_path: Path) -> None:
+    run = make_run("failed", SkillSnapshot())
+    store = SkillStore(tmp_path / "skills")
+    atomic_write(store.root / "runs" / run.run_id / "session.jsonl", "")
+    invalid = {
+        "lesson": "Check migration rows.",
+        "trigger": "invented topic",
+        "scope_hint": "topic",
+    }
+    provider = FakeProvider(
+        [
+            [assistant_start(), assistant_done(AssistantMessage(content=json.dumps(invalid)))]
+            for _ in range(2)
+        ]
+    )
+    result = await reflect(
+        run,
+        provider=provider,
+        model="fake",
+        store_root=store.root,
+        problem="Migration UPDATE fails",
+        repo="django/django",
+        output=tmp_path / "reflection.json",
+    )
+    assert result is None
+    assert (tmp_path / "reflection-rejected.json").exists()
+    assert len(provider.calls) == 2
+
+
+@pytest.mark.anyio
 async def test_failed_task_generates_skill_used_only_in_next_batch(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     tasks = [
-        {"instance_id": f"task-{i}", "repo": "sympy", "problem_statement": f"issue-{i}"}
+        {"instance_id": f"task-{i}", "repo": "sympy", "problem_statement": f"sympy issue-{i}"}
         for i in range(4)
     ]
     text = json.dumps(tasks)
@@ -301,6 +369,24 @@ def test_redaction_and_manifest_integrity(tmp_path: Path) -> None:
     atomic_write(tmp_path / "tasks.json", "[]")
     with pytest.raises(ValueError, match="modified"):
         read_experiment(tmp_path)
+
+
+def test_amended_experiment_rejects_modified_inherited_run(tmp_path: Path) -> None:
+    inherited = tmp_path / "frozen/tasks/example/result.json"
+    atomic_write(inherited, "original")
+    lineage = {
+        "new_experiment_id": "amended",
+        "parent_experiment_id": "parent",
+        "parent_protocol_sha256": "old-protocol",
+        "inherited_files": {"frozen/tasks/example/result.json": digest("original")},
+    }
+    text = json.dumps(lineage)
+    atomic_write(tmp_path / "lineage.json", text)
+    config = {"experiment_id": "amended", "lineage_sha256": digest(text)}
+    assert verify_lineage(tmp_path, config)["inherited_file_count"] == 1
+    atomic_write(inherited, "changed")
+    with pytest.raises(ValueError, match="Inherited solver artifact changed"):
+        verify_lineage(tmp_path, config)
 
 
 @pytest.mark.anyio
