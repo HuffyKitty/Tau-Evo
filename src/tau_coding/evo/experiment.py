@@ -420,7 +420,12 @@ def summarize(root: Path) -> dict[str, Any]:
                 records.append(TaskRun.model_validate_json(path.read_text("utf-8")))
         passed = sum(r.feedback is not None and r.feedback.status == "passed" for r in records)
         learning_tokens = 0
-        for filename in ("reflection.json", "compilation.json", "compilation-repair.json"):
+        for filename in (
+            "reflection.json",
+            "reflection-repair.json",
+            "compilation.json",
+            "compilation-repair.json",
+        ):
             for path in (root / arm).rglob(filename):
                 data = json.loads(path.read_text("utf-8"))
                 learning_tokens += data.get("usage", {}).get("totalTokens", 0)

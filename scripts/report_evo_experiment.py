@@ -9,11 +9,13 @@ from typing import Any
 
 from tau_coding.evo.experiment import read_experiment, summarize
 from tau_coding.evo.models import SkillSnapshot, TaskRun, digest
+from tau_coding.evo.provenance import verify_lineage
 from tau_coding.evo.store import atomic_write
 
 
 def export(root: Path, output: Path) -> dict[str, Any]:
     config, tasks = read_experiment(root)
+    inheritance = verify_lineage(root, config)
     records: dict[str, list[TaskRun]] = {}
     images: dict[str, list[str]] = {}
     reports: list[dict[str, str]] = []
@@ -121,6 +123,7 @@ def export(root: Path, output: Path) -> dict[str, Any]:
             else None
         ),
         "protocol": json.loads((root / "protocol.json").read_text("utf-8")),
+        "inheritance": inheritance,
         "summary": summarize(root),
         "verified": [
             "same_model_provider_problem_order_and_solver_limits",
@@ -129,6 +132,7 @@ def export(root: Path, output: Path) -> dict[str, Any]:
             "selected_skill_contents_present_in_hashed_system_prompts",
             "official_feedback_matches_retained_report_hashes",
             "selected_skills_cite_only_failed_runs_from_earlier_batches",
+            *(["inherited_solver_artifact_hashes"] if inheritance else []),
         ],
         "images": dict(zip(config["task_ids"], images["frozen"], strict=True)),
         "official_reports": reports,
